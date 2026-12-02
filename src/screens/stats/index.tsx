@@ -1,6 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, View} from 'react-native';
-import {PercentRow} from '~/components/PercentRow';
+import {PercentRow, RowGroup} from '~/components/PercentRow';
 import {Donut} from '~/components/Donut';
 import {rankColor} from '~/constants/rankColors';
 import {EmptyState} from '~/components/EmptyState';
@@ -209,17 +209,13 @@ function StatsPage({
                 )}% of ${formatMoney(budget, {trimZeros: true})} budget`
               : ''}
           </Text>
-          <View
-            style={{
-              backgroundColor: t.colors.surface,
-              borderTopWidth: 1,
-              borderTopColor: t.colors.line,
-            }}>
+          <RowGroup>
             {rows.map((r, i) => (
               <PercentRow
                 key={r.categoryId}
                 percent={r.share * 100}
                 color={colorOf(r, i)}
+                icon={r.icon ?? 'spark'}
                 name={r.name}
                 amount={formatMoney(r.totalMinor)}
                 amountColor={tab === 'income' ? 'blue' : 'ink'}
@@ -241,7 +237,7 @@ function StatsPage({
                 }
               />
             ))}
-          </View>
+          </RowGroup>
         </>
       )}
     </ScrollView>

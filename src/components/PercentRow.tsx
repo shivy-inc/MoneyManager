@@ -1,12 +1,17 @@
 import React from 'react';
 import {Pressable, View} from 'react-native';
+import {IconTile} from './IconTile';
 import {Text} from './Text';
 import {useTheme} from '~/layout/ThemeProvider';
 
-/** Full-width list row: coloured percent badge, name, amount (stats lists). */
+/**
+ * Stats list row, styled like the Daily rows: icon tile, name + subtitle, amount.
+ * The share is shown in the subtitle ("37% · 4 transactions").
+ */
 export function PercentRow({
   percent,
   color,
+  icon = 'spark',
   name,
   amount,
   amountColor = 'ink',
@@ -17,6 +22,7 @@ export function PercentRow({
 }: {
   percent: number;
   color: string;
+  icon?: string;
   name: string;
   amount: string;
   amountColor?: string;
@@ -26,49 +32,63 @@ export function PercentRow({
   onPress?: () => void;
 }): React.JSX.Element {
   const t = useTheme();
-  const pct = Math.round(percent);
+  const pct = percent > 0 && percent < 1 ? '<1' : String(Math.round(percent));
   return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityLabel={`${name}, ${amount}, ${pct} percent`}
-      disabled={!onPress}
-      onPress={onPress}
-      style={{
-        minHeight: 56,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: t.colors.line2,
-      }}>
-      <View
+    <View>
+      <Pressable
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={`${name}, ${amount}, ${pct} percent`}
+        disabled={!onPress}
+        onPress={onPress}
         style={{
-          width: 52,
-          height: 30,
-          borderRadius: 6,
-          backgroundColor: color,
+          minHeight: 56,
+          flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'center',
+          gap: 12,
+          paddingVertical: 8,
+          paddingHorizontal: 14,
         }}>
-        <Text variant="subhead" color="#1C1C1E" style={{fontWeight: '500'}}>
-          {pct}%
-        </Text>
-      </View>
-      <View style={{flex: 1}}>
-        <Text variant="body" numberOfLines={1}>
-          {name}
-        </Text>
-        {sub ? (
-          <Text variant="footnote" color={subColor} numberOfLines={1}>
-            {sub}
+        <IconTile icon={icon} color={color} />
+        <View style={{flex: 1}}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {name}
           </Text>
-        ) : null}
-      </View>
-      <Text variant="amount" color={amountColor}>
-        {amount}
-      </Text>
-    </Pressable>
+          <Text
+            variant="footnote"
+            color={sub ? subColor : 'ink2'}
+            numberOfLines={1}>
+            {pct}%{sub ? ` · ${sub}` : ''}
+          </Text>
+        </View>
+        <Text variant="amount" color={amountColor}>
+          {amount}
+        </Text>
+      </Pressable>
+      {!last ? (
+        <View
+          style={{height: 1, backgroundColor: t.colors.line2, marginLeft: 66}}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** Rounded surface that holds a run of rows (same shape as the Daily day cards). */
+export function RowGroup({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        marginHorizontal: 16,
+        backgroundColor: t.colors.surface,
+        borderRadius: t.radii.card,
+        overflow: 'hidden',
+      }}>
+      {children}
+    </View>
   );
 }

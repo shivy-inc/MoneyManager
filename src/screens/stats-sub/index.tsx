@@ -3,7 +3,7 @@ import {ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {Card} from '~/components/Card';
 import {DayHeader} from '~/components/DayHeader';
-import {PercentRow} from '~/components/PercentRow';
+import {PercentRow, RowGroup} from '~/components/PercentRow';
 import {Segmented} from '~/components/Segmented';
 import {Text} from '~/components/Text';
 import {TrendPanel} from '~/components/TrendPanel';
@@ -112,44 +112,56 @@ export function StatsSubScreen(): React.JSX.Element {
           ]}
         />
       </View>
-      <View
-        style={{
-          backgroundColor: t.colors.surface,
-          borderTopWidth: 1,
-          borderTopColor: t.colors.line,
-        }}>
-        {periodTx.length === 0 ? (
+      {periodTx.length === 0 ? (
+        <RowGroup>
           <Text variant="callout" color="ink2" style={{padding: 16}}>
             No transactions in this period.
           </Text>
-        ) : group === 'description' ? (
-          byDescription.map((d, i) => (
+        </RowGroup>
+      ) : group === 'description' ? (
+        <RowGroup>
+          {byDescription.map((d, i) => (
             <PercentRow
               key={d.name}
               percent={total ? (d.total / total) * 100 : 0}
               color={rankColor(i, !!income)}
+              icon={cat?.icon ?? 'spark'}
               name={d.name}
               sub={`${d.count} transaction${d.count === 1 ? '' : 's'}`}
               amount={formatMoney(d.total)}
               amountColor={income ? 'blue' : 'ink'}
               last={i === byDescription.length - 1}
             />
-          ))
-        ) : (
-          groupByDay(periodTx).map(g => (
-            <View key={g.day}>
-              <DayHeader day={g.day} income={g.income} expense={g.expense} />
-              {g.items.map(x => (
-                <TxRow
-                  key={x.id}
-                  tx={x}
-                  onPress={() => nav.navigate('TxEdit', {transactionId: x.id})}
-                />
+          ))}
+        </RowGroup>
+      ) : (
+        groupByDay(periodTx).map(g => (
+          <View key={g.day}>
+            <DayHeader day={g.day} income={g.income} expense={g.expense} />
+            <RowGroup>
+              {g.items.map((x, i) => (
+                <View key={x.id}>
+                  <TxRow
+                    tx={x}
+                    onPress={() =>
+                      nav.navigate('TxEdit', {transactionId: x.id})
+                    }
+                  />
+                  {i < g.items.length - 1 ? (
+                    <View
+                      style={{
+                        height: 1,
+                        backgroundColor: t.colors.line2,
+                        marginLeft: 66,
+                      }}
+                    />
+                  ) : null}
+                </View>
               ))}
-            </View>
-          ))
-        )}
-      </View>
+            </RowGroup>
+          </View>
+        ))
+      )}
     </ScrollView>
   );
 }

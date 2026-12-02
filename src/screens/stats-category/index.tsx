@@ -3,7 +3,7 @@ import {ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {BudgetBar} from '~/components/BudgetBar';
 import {Card} from '~/components/Card';
-import {PercentRow} from '~/components/PercentRow';
+import {PercentRow, RowGroup} from '~/components/PercentRow';
 import {Text} from '~/components/Text';
 import {TrendPanel} from '~/components/TrendPanel';
 import {rankColor} from '~/constants/rankColors';
@@ -112,13 +112,8 @@ export function StatsCategoryScreen(): React.JSX.Element {
           </>
         ) : null}
       </Card>
-      <View
-        style={{
-          marginTop: 16,
-          backgroundColor: t.colors.surface,
-          borderTopWidth: 1,
-          borderTopColor: t.colors.line,
-        }}>
+      <View style={{height: 16}} />
+      <RowGroup>
         {!row || row.children.length === 0 ? (
           <Text variant="callout" color="ink2" style={{padding: 16}}>
             No transactions in this period.
@@ -129,6 +124,7 @@ export function StatsCategoryScreen(): React.JSX.Element {
               key={c.categoryId}
               percent={total ? (c.totalMinor / total) * 100 : 0}
               color={rankColor(i, !!income)}
+              icon={cat?.icon ?? 'spark'}
               name={c.categoryId === params.categoryId ? 'Other' : c.name}
               amount={formatMoney(c.totalMinor)}
               amountColor={income ? 'blue' : 'ink'}
@@ -143,7 +139,7 @@ export function StatsCategoryScreen(): React.JSX.Element {
             />
           ))
         )}
-      </View>
+      </RowGroup>
     </ScrollView>
   );
 }
