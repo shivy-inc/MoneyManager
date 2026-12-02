@@ -189,7 +189,8 @@ describe('screens render with data', () => {
 
   it('Accounts: balances include transfers and opening balance', async () => {
     const {text} = await render(<S.AccountsScreen />);
-    expect(text).toContain('Net worth');
+    expect(text).toContain('Balance');
+    expect(text).not.toContain('Net worth');
     expect(text).toContain('Bank');
     expect(text).toContain('Cash');
     expect(text).toContain('₹50.00'); // cash received the transfer

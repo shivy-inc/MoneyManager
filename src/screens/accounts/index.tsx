@@ -7,19 +7,11 @@ import {minorToInput, parseAmount} from '~/domain';
 import {Card} from '~/components/Card';
 import {Icon} from '~/components/Icon';
 import {IconTile} from '~/components/IconTile';
-import {LineChart} from '~/components/LineChart';
 import {Screen} from '~/components/Screen';
 import {SectionHeader} from '~/components/SectionHeader';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {
-  accountBalances,
-  formatMoney,
-  netWorth,
-  netWorthSeries,
-  todayLocal,
-  monthKey,
-} from '~/domain';
+import {accountBalances, formatMoney} from '~/domain';
 import {useData} from '~/stores/data';
 
 const GROUPS: {kind: string[]; title: string; icon: string}[] = [
@@ -65,15 +57,14 @@ export function AccountsScreen(): React.JSX.Element {
     () => accountBalances(accounts, transactions),
     [accounts, transactions],
   );
-  const total = netWorth(balances);
-  const series = useMemo(
-    () => netWorthSeries(accounts, transactions, monthKey(todayLocal()), 12),
-    [accounts, transactions],
+  // Overall balance = every active account's remaining balance (cash, bank, cards) combined.
+  const total = useMemo(
+    () =>
+      accounts
+        .filter(a => !a.archived)
+        .reduce((sum, a) => sum + (balances.get(a.id) ?? 0), 0),
+    [accounts, balances],
   );
-  const change =
-    series.length > 1
-      ? series[series.length - 1].valueMinor - series[0].valueMinor
-      : 0;
   return (
     <Screen>
       <ScrollView
@@ -130,18 +121,11 @@ export function AccountsScreen(): React.JSX.Element {
             variant="micro"
             color="ink2"
             style={{textTransform: 'uppercase', letterSpacing: 0.6}}>
-            Net worth
+            Balance
           </Text>
           <Text variant="display" color={total < 0 ? 'redText' : 'ink'}>
             {formatMoney(total)}
           </Text>
-          <Text variant="footnote" color={change >= 0 ? 'blue' : 'redText'}>
-            {change >= 0 ? '+' : '−'}
-            {formatMoney(Math.abs(change))} in 12 months
-          </Text>
-          <View style={{marginTop: 8}}>
-            <LineChart values={series.map(s => s.valueMinor)} />
-          </View>
         </Card>
         {accounts.length === 0 ? (
           <Text variant="callout" color="ink2">
