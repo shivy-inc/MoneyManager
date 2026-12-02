@@ -585,7 +585,7 @@ export function TxEditScreen(): React.JSX.Element {
         <Button
           label={isEdit ? 'Save changes' : 'Save'}
           onPress={save}
-          style={{flex: 1.4}}
+          style={{flex: 1}}
         />
       </View>
       <CategorySheet

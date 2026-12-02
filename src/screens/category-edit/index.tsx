@@ -258,7 +258,7 @@ export function CategoryEditScreen(): React.JSX.Element {
           onPress={() => nav.goBack()}
           style={{flex: 1}}
         />
-        <Button label="Save" onPress={save} style={{flex: 1.4}} />
+        <Button label="Save" onPress={save} style={{flex: 1}} />
       </View>
 
       <CategorySheet
