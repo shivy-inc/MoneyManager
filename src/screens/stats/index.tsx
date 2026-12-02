@@ -158,7 +158,7 @@ function StatsPage({
         />
       ) : (
         <>
-          <View style={{alignItems: 'center', paddingVertical: 12}}>
+          <View style={{alignItems: 'center', paddingVertical: 4}}>
             <PieChart
               slices={rows.map((r, i) => ({
                 value: r.totalMinor,
