@@ -138,3 +138,44 @@ export function longDayLabel(day: string): string {
     MONTHS[d.getUTCMonth()]
   } ${d.getUTCFullYear()}`;
 }
+
+export type StatsMode = 'week' | 'month' | 'year' | 'custom';
+export interface DayRange {
+  start: string;
+  end: string;
+}
+export const inRange = (day: string, r: DayRange): boolean =>
+  day >= r.start && day <= r.end;
+
+/** Week (per week start day) containing `anchor`, shifted by `offset` weeks. */
+export function weekRange(
+  anchor: string,
+  weekStartDay: number,
+  offset = 0,
+): DayRange {
+  const start = addDays(weekStart(anchor, weekStartDay), 7 * offset);
+  return {start, end: addDays(start, 6)};
+}
+/** Calendar year containing `anchor`, shifted by `offset` years. */
+export function yearRange(anchor: string, offset = 0): DayRange {
+  const y = Number(anchor.slice(0, 4)) + offset;
+  return {start: `${y}-01-01`, end: `${y}-12-31`};
+}
+export function rangeLabel(r: DayRange, mode: StatsMode): string {
+  if (mode === 'year') {
+    return r.start.slice(0, 4);
+  }
+  const f = (d: string) => `${Number(d.slice(8))} ${shortMonth(d.slice(0, 7))}`;
+  const sameYear = r.start.slice(0, 4) === r.end.slice(0, 4);
+  return `${f(r.start)}${sameYear ? '' : ` ${r.start.slice(0, 4)}`} – ${f(
+    r.end,
+  )} ${r.end.slice(0, 4)}`;
+}
+/** Range of equal length immediately before `r` (for custom comparison). */
+export function previousRange(r: DayRange): DayRange {
+  const len =
+    Math.round(
+      (toDate(r.end).getTime() - toDate(r.start).getTime()) / 86400000,
+    ) + 1;
+  return {start: addDays(r.start, -len), end: addDays(r.start, -1)};
+}

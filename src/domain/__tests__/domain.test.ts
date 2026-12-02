@@ -420,3 +420,35 @@ describe('formatCompact', () => {
     expect(formatCompact(2500000000)).toBe('2.5Cr');
   });
 });
+
+import {previousRange, rangeLabel, weekRange, yearRange} from '..';
+describe('stats ranges', () => {
+  it('weeks follow the week start day and shift by offset', () => {
+    expect(weekRange('2026-08-12', 0)).toEqual({
+      start: '2026-08-09',
+      end: '2026-08-15',
+    });
+    expect(weekRange('2026-08-12', 1, -1)).toEqual({
+      start: '2026-08-03',
+      end: '2026-08-09',
+    });
+  });
+  it('years and previous custom range', () => {
+    expect(yearRange('2026-08-12', -1)).toEqual({
+      start: '2025-01-01',
+      end: '2025-12-31',
+    });
+    expect(previousRange({start: '2026-08-10', end: '2026-08-16'})).toEqual({
+      start: '2026-08-03',
+      end: '2026-08-09',
+    });
+  });
+  it('labels', () => {
+    expect(rangeLabel({start: '2026-08-09', end: '2026-08-15'}, 'week')).toBe(
+      '9 Aug – 15 Aug 2026',
+    );
+    expect(rangeLabel({start: '2026-01-01', end: '2026-12-31'}, 'year')).toBe(
+      '2026',
+    );
+  });
+});
