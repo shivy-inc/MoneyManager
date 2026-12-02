@@ -154,12 +154,6 @@ export function MoreScreen(): React.JSX.Element {
             title="Import & export"
             onPress={() => nav.navigate('ImportExport')}
           />,
-          <ListRow
-            key="bk"
-            icon="cloud"
-            title="Backup"
-            onPress={() => nav.navigate('Backup')}
-          />,
         ])}
         <Text variant="footnote" color="ink3" style={{textAlign: 'center'}}>
           Money Manager 0.1.0{__DEV__ ? ' · dev build' : ''}

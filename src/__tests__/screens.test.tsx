@@ -220,12 +220,12 @@ describe('screens render with data', () => {
     for (const row of [
       'Categories',
       'Import & export',
-      'Backup',
       'Transaction settings',
       'Passcode',
     ]) {
       expect(more).toContain(row);
     }
+    expect(more).not.toContain('Backup');
     expect((await render(<S.TransactionSettingsScreen />)).text).toContain(
       'Month starts on day',
     );
