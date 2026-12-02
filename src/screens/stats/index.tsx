@@ -1,7 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, View} from 'react-native';
 import {PercentRow} from '~/components/PercentRow';
-import {PieChart} from '~/components/PieChart';
+import {Donut} from '~/components/Donut';
 import {rankColor} from '~/constants/rankColors';
 import {EmptyState} from '~/components/EmptyState';
 import {Icon} from '~/components/Icon';
@@ -159,11 +159,14 @@ function StatsPage({
       ) : (
         <>
           <View style={{alignItems: 'center', paddingVertical: 4}}>
-            <PieChart
-              slices={rows.map((r, i) => ({
+            <Donut
+              label={tab === 'expense' ? 'Spent' : 'Earned'}
+              total={formatMoney(total)}
+              segments={rows.map((r, i) => ({
                 value: r.totalMinor,
                 color: colorOf(r, i),
-                label: r.name,
+                name: r.name,
+                amount: formatMoney(r.totalMinor),
               }))}
             />
           </View>
