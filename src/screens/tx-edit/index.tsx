@@ -306,6 +306,95 @@ export function TxEditScreen(): React.JSX.Element {
             {value: 'transfer', label: 'Transfer'},
           ]}
         />
+        <View style={{flexDirection: 'row', gap: 10, alignItems: 'flex-end'}}>
+          <View style={{flex: 1, gap: 6}}>
+            <Text variant="caption" color="ink2">
+              Date
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Date: ${longDayLabel(day)}`}
+              onPress={() => setSheet('date')}
+              style={{
+                minHeight: 48,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                paddingHorizontal: 12,
+                backgroundColor: t.colors.surface,
+                borderWidth: 1,
+                borderColor: t.colors.line,
+                borderRadius: t.radii.md,
+              }}>
+              <Icon name="cal" size={18} color={t.colors.ink2} />
+              <Text variant="body" numberOfLines={1} style={{flex: 1}}>
+                {longDayLabel(day)}
+              </Text>
+            </Pressable>
+          </View>
+          {!isEdit ? (
+            <View style={{gap: 6, alignItems: 'center'}}>
+              <Text variant="caption" color="ink2">
+                Repeat
+              </Text>
+              <View
+                style={{
+                  minHeight: 48,
+                  justifyContent: 'center',
+                  paddingHorizontal: 12,
+                  backgroundColor: t.colors.surface,
+                  borderWidth: 1,
+                  borderColor: t.colors.line,
+                  borderRadius: t.radii.md,
+                }}>
+                <Switch
+                  accessibilityLabel="Repeat"
+                  value={repeat}
+                  onValueChange={setRepeat}
+                  trackColor={{true: t.colors.primary, false: t.colors.line}}
+                />
+              </View>
+            </View>
+          ) : null}
+        </View>
+        {repeat && !isEdit ? (
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
+            <Text variant="callout" color="ink2" style={{flex: 1}}>
+              Repeats every
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Fewer months"
+              onPress={() => setEvery(Math.max(1, every - 1))}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 10,
+                backgroundColor: t.colors.surface2,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Text variant="headline">−</Text>
+            </Pressable>
+            <Text variant="bodyStrong">
+              {every} month{every > 1 ? 's' : ''}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="More months"
+              onPress={() => setEvery(Math.min(12, every + 1))}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 10,
+                backgroundColor: t.colors.surface2,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Text variant="headline">+</Text>
+            </Pressable>
+          </View>
+        ) : null}
         <View style={{gap: 6}}>
           <Text variant="caption" color="ink2">
             Amount
@@ -408,7 +497,6 @@ export function TxEditScreen(): React.JSX.Element {
         {kind === 'transfer'
           ? field('To account', toAcc?.name ?? '', () => setSheet('to'))
           : null}
-        {field('Date', longDayLabel(day), () => setSheet('date'))}
         <TextField
           label="Note (optional)"
           value={note}
@@ -474,76 +562,6 @@ export function TxEditScreen(): React.JSX.Element {
               The payment app can't tell us if you paid. Tap Save yourself
               afterwards.
             </Text>
-          </View>
-        ) : null}
-        {!isEdit ? (
-          <View
-            style={{
-              backgroundColor: t.colors.surface,
-              borderRadius: t.radii.md,
-              borderWidth: 1,
-              borderColor: t.colors.line,
-              padding: 12,
-              gap: 10,
-            }}>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}>
-              <View style={{flex: 1}}>
-                <Text variant="bodyStrong">Repeat</Text>
-                <Text variant="footnote" color="ink2">
-                  {repeat
-                    ? `Every ${every} month${every > 1 ? 's' : ''}`
-                    : 'Does not repeat'}
-                </Text>
-              </View>
-              <Switch
-                accessibilityLabel="Repeat"
-                value={repeat}
-                onValueChange={setRepeat}
-                trackColor={{true: t.colors.primary, false: t.colors.line}}
-              />
-            </View>
-            {repeat ? (
-              <View
-                style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
-                <Text variant="callout" color="ink2" style={{flex: 1}}>
-                  Every
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Fewer months"
-                  onPress={() => setEvery(Math.max(1, every - 1))}
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 10,
-                    backgroundColor: t.colors.surface2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text variant="headline">−</Text>
-                </Pressable>
-                <Text variant="bodyStrong">{every} month</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="More months"
-                  onPress={() => setEvery(Math.min(12, every + 1))}
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 10,
-                    backgroundColor: t.colors.surface2,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text variant="headline">+</Text>
-                </Pressable>
-              </View>
-            ) : null}
           </View>
         ) : null}
         {error ? (
