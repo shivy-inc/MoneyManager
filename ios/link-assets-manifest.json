@@ -1,0 +1,21 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/WorkSans-Bold.ttf",
+      "sha1": "1594b42a9b97d44464b90c26eef3118343080892"
+    },
+    {
+      "path": "assets/fonts/WorkSans-Medium.ttf",
+      "sha1": "85a7b6e5430984d81c26474ca469fd9ab4dc029b"
+    },
+    {
+      "path": "assets/fonts/WorkSans-Regular.ttf",
+      "sha1": "182b7488501b777a4e2f995e8531cefd14496d58"
+    },
+    {
+      "path": "assets/fonts/WorkSans-SemiBold.ttf",
+      "sha1": "e2ac0b458ab6a9ae0b7e4960f6be08ff27e69610"
+    }
+  ]
+}
