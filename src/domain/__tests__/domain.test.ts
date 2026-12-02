@@ -452,3 +452,59 @@ describe('stats ranges', () => {
     );
   });
 });
+
+import {trendSeries} from '..';
+describe('trendSeries', () => {
+  const cats: CatLite[] = [
+    {
+      id: 1,
+      name: 'Bangalore',
+      type: 'expense',
+      parentId: null,
+      color: null,
+      icon: null,
+      monthlyCapMinor: null,
+    },
+    {
+      id: 2,
+      name: 'Rent',
+      type: 'expense',
+      parentId: 1,
+      color: null,
+      icon: null,
+      monthlyCapMinor: null,
+    },
+    {
+      id: 3,
+      name: 'Water',
+      type: 'expense',
+      parentId: 1,
+      color: null,
+      icon: null,
+      monthlyCapMinor: null,
+    },
+  ];
+  const txs = [
+    tx({categoryId: 2, amountMinor: 1000, day: '2026-08-04'}),
+    tx({categoryId: 3, amountMinor: 200, day: '2026-08-05'}),
+    tx({categoryId: 3, amountMinor: 300, day: '2025-03-01'}),
+  ];
+  it('months roll up subcategories; exact does not', () => {
+    const m = trendSeries(txs, cats, 1, false, 'month', '2026-08-20', 12);
+    expect(m).toHaveLength(12);
+    expect(m[11]).toMatchObject({label: 'Aug', totalMinor: 1200});
+    expect(
+      trendSeries(txs, cats, 3, true, 'month', '2026-08-20', 12)[11].totalMinor,
+    ).toBe(200);
+  });
+  it('weeks and years bucket correctly', () => {
+    const w = trendSeries(txs, cats, 1, false, 'week', '2026-08-06', 4, 0);
+    expect(w[3].range).toEqual({start: '2026-08-02', end: '2026-08-08'});
+    expect(w[3].totalMinor).toBe(1200);
+    const y = trendSeries(txs, cats, 1, false, 'year', '2026-08-06', 2);
+    expect(y.map(b => [b.label, b.totalMinor])).toEqual([
+      ['2025', 300],
+      ['2026', 1200],
+    ]);
+  });
+});

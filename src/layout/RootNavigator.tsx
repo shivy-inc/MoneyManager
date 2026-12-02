@@ -75,6 +75,11 @@ function StatsNav(): React.JSX.Element {
         component={S.StatsCategoryScreen}
         options={{title: 'Category'}}
       />
+      <StatsStack.Screen
+        name="StatsSub"
+        component={S.StatsSubScreen}
+        options={{title: 'Subcategory'}}
+      />
     </StatsStack.Navigator>
   );
 }

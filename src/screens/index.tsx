@@ -12,3 +12,4 @@ export {CategoriesScreen} from './categories';
 export {CategoryEditScreen} from './category-edit';
 export {ImportExportScreen} from './import-export';
 export {ScanQrScreen} from './scan-qr';
+export {StatsSubScreen} from './stats-sub';

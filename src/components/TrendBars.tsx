@@ -7,6 +7,7 @@ import {shortMonth} from '~/domain';
 export interface TrendPoint {
   month: string;
   totalMinor: number;
+  label?: string;
 }
 
 /** 12-month bars with optional dashed cap line; tap a bar to select the month. */

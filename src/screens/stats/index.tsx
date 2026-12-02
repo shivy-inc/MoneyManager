@@ -1,11 +1,10 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, View} from 'react-native';
-import {Card} from '~/components/Card';
-import {Donut} from '~/components/Donut';
-import {BudgetBar} from '~/components/BudgetBar';
+import {PercentRow} from '~/components/PercentRow';
+import {PieChart} from '~/components/PieChart';
+import {rankColor} from '~/constants/rankColors';
 import {EmptyState} from '~/components/EmptyState';
 import {Icon} from '~/components/Icon';
-import {IconTile} from '~/components/IconTile';
 import {MonthSwitcher} from '~/components/MonthSwitcher';
 import {Screen} from '~/components/Screen';
 import {Text} from '~/components/Text';
@@ -102,15 +101,7 @@ function StatsPage({
   );
   const total = tab === 'expense' ? tot.expense : tot.income;
   const prevTotal = tab === 'expense' ? prevTot.expense : prevTot.income;
-  const palette = [
-    t.colors.teal,
-    t.colors.blue,
-    t.colors.violet,
-    t.colors.amber,
-    t.colors.slate,
-  ];
-  const colorOf = (r: RollupRow, i: number) =>
-    tab === 'income' ? t.colors.blue : r.color ?? palette[i % palette.length];
+  const colorOf = (_r: RollupRow, i: number) => rankColor(i, tab === 'income');
 
   const top = rows[0];
   const delta = total - prevTotal;
@@ -138,36 +129,26 @@ function StatsPage({
         onPress={() => setTab(key)}
         style={{
           flex: 1,
-          paddingVertical: 8,
+          minHeight: 48,
           alignItems: 'center',
-          borderRadius: t.radii.sm,
-          backgroundColor: on ? t.colors.surface : 'transparent',
+          justifyContent: 'center',
+          borderBottomWidth: 3,
+          borderBottomColor: on ? t.colors.teal : t.colors.line,
         }}>
-        <Text variant="micro" color="ink2">
-          {label}
-        </Text>
         <Text
           variant="bodyStrong"
           color={on ? (key === 'income' ? 'blue' : 'ink') : 'ink2'}>
-          {formatMoney(amount)}
+          {label} {formatMoney(amount)}
         </Text>
       </Pressable>
     );
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={{padding: 16, gap: 12, paddingBottom: 32}}>
-      <View
-        style={{
-          flexDirection: 'row',
-          padding: 3,
-          gap: 3,
-          backgroundColor: t.colors.line2,
-          borderRadius: t.radii.md,
-        }}>
+    <ScrollView contentContainerStyle={{paddingBottom: 32}}>
+      <View style={{flexDirection: 'row'}}>
         {tabBtn('income', 'Income', tot.income)}
-        {tabBtn('expense', 'Expense', tot.expense)}
+        {tabBtn('expense', 'Exp.', tot.expense)}
       </View>
       {rows.length === 0 ? (
         <EmptyState
@@ -177,116 +158,59 @@ function StatsPage({
         />
       ) : (
         <>
-          <Card style={{padding: 16, alignItems: 'center', gap: 12}}>
-            <Donut
-              label={tab === 'expense' ? 'Spent' : 'Earned'}
-              total={formatMoney(total)}
-              segments={rows.map((r, i) => ({
+          <View style={{alignItems: 'center', paddingVertical: 12}}>
+            <PieChart
+              slices={rows.map((r, i) => ({
                 value: r.totalMinor,
                 color: colorOf(r, i),
+                label: r.name,
               }))}
             />
-            <View style={{alignSelf: 'stretch', gap: 2}}>
-              <Text
-                variant="micro"
-                color="ink2"
-                style={{textTransform: 'uppercase', letterSpacing: 0.6}}>
-                {tab === 'expense' ? 'Biggest share' : 'Main source'}
-              </Text>
-              <Text variant="bodyStrong">{insight}</Text>
-              <Text variant="footnote" color="ink2">
-                {vs}
-                {tab === 'expense' && budget && month !== null
-                  ? ` · ${Math.round(
-                      (tot.expense / budget) * 100,
-                    )}% of ${formatMoney(budget, {trimZeros: true})} budget`
-                  : ''}
-              </Text>
-            </View>
-          </Card>
-          <Card style={{overflow: 'hidden'}}>
-            {rows.map((r, i) => {
-              const showCap = month !== null && tab === 'expense';
-              const line = showCap
-                ? capLine(r)
-                : {
-                    text: `${r.count} transaction${r.count === 1 ? '' : 's'}`,
-                    color: 'ink2',
-                    bold: false,
-                  };
-              const color = colorOf(r, i);
-              return (
-                <Pressable
-                  key={r.categoryId}
-                  accessibilityRole="button"
-                  disabled={month === null}
-                  onPress={() =>
-                    month !== null &&
-                    nav.navigate('StatsCategory', {
-                      categoryId: r.categoryId,
-                      month,
-                    })
-                  }
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: 12,
-                    borderTopWidth: i ? 1 : 0,
-                    borderTopColor: t.colors.line2,
-                  }}>
-                  <IconTile icon={r.icon ?? 'spark'} color={color} />
-                  <View style={{flex: 1, gap: 4}}>
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                      }}>
-                      <Text
-                        variant="bodyStrong"
-                        numberOfLines={1}
-                        style={{flex: 1}}>
-                        {r.name}
-                      </Text>
-                      <Text
-                        variant="amount"
-                        color={tab === 'income' ? 'blue' : 'ink'}>
-                        {formatMoney(r.totalMinor)}
-                      </Text>
-                    </View>
-                    {showCap && r.capMinor ? (
-                      <BudgetBar
-                        ratio={r.totalMinor / r.capMinor}
-                        status={r.status}
-                        height={5}
-                      />
-                    ) : null}
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                      }}>
-                      <Text
-                        variant="footnote"
-                        color={line.color}
-                        style={{
-                          fontWeight: line.bold
-                            ? t.fonts.semibold
-                            : t.fonts.regular,
-                        }}>
-                        {tab === 'expense'
-                          ? line.text
-                          : `${r.count} transaction${r.count === 1 ? '' : 's'}`}
-                      </Text>
-                      <Text variant="footnote" color="ink2">
-                        {Math.round(r.share * 100) || '<1'}%
-                      </Text>
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </Card>
+          </View>
+          <Text
+            variant="footnote"
+            color="ink2"
+            style={{paddingHorizontal: 16, paddingBottom: 8}}>
+            {insight} {vs}
+            {tab === 'expense' && budget && month !== null
+              ? ` · ${Math.round(
+                  (tot.expense / budget) * 100,
+                )}% of ${formatMoney(budget, {trimZeros: true})} budget`
+              : ''}
+          </Text>
+          <View
+            style={{
+              backgroundColor: t.colors.surface,
+              borderTopWidth: 1,
+              borderTopColor: t.colors.line,
+            }}>
+            {rows.map((r, i) => (
+              <PercentRow
+                key={r.categoryId}
+                percent={r.share * 100}
+                color={colorOf(r, i)}
+                name={r.name}
+                amount={formatMoney(r.totalMinor)}
+                amountColor={tab === 'income' ? 'blue' : 'ink'}
+                sub={
+                  month !== null && tab === 'expense' && r.capMinor
+                    ? capLine(r).text
+                    : undefined
+                }
+                subColor={capLine(r).color}
+                last={i === rows.length - 1}
+                onPress={
+                  month === null
+                    ? undefined
+                    : () =>
+                        nav.navigate('StatsCategory', {
+                          categoryId: r.categoryId,
+                          month,
+                        })
+                }
+              />
+            ))}
+          </View>
         </>
       )}
     </ScrollView>

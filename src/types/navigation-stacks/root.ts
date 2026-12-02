@@ -6,7 +6,17 @@ export type DailyStackParams = {
 };
 export type StatsStackParams = {
   Stats: undefined;
-  StatsCategory: {categoryId: number; month?: string};
+  StatsCategory: {
+    categoryId: number;
+    month?: string;
+    mode?: 'week' | 'month' | 'year';
+    day?: string;
+  };
+  StatsSub: {
+    categoryId: number;
+    mode?: 'week' | 'month' | 'year';
+    day?: string;
+  };
 };
 export type AccountsStackParams = {Accounts: undefined};
 export type MoreStackParams = {

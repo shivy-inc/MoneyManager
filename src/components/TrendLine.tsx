@@ -157,7 +157,7 @@ export function TrendLine({
               variant="caption"
               color={d.month === selected ? 'ink' : 'ink2'}
               style={{width: COL_W, textAlign: 'center'}}>
-              {shortMonth(d.month)}
+              {d.label ?? shortMonth(d.month)}
             </Text>
           ))}
         </View>

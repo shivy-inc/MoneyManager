@@ -1,4 +1,14 @@
-import {inPeriod, shiftMonth} from './periods';
+import {
+  DayRange,
+  inPeriod,
+  inRange,
+  monthKey,
+  monthPeriod,
+  shiftMonth,
+  shortMonth,
+  weekRange,
+  yearRange,
+} from './periods';
 import type {CatLite, TxLite} from './types';
 
 export type CapStatus = 'none' | 'under' | 'near' | 'over';
@@ -235,4 +245,63 @@ export function groupByDay(txs: TxLite[]): DayGroup[] {
   return [...map.values()].sort((a, b) =>
     a.day < b.day ? 1 : a.day > b.day ? -1 : 0,
   );
+}
+
+export type TrendMode = 'week' | 'month' | 'year';
+export interface TrendBucket {
+  /** Unique key of the bucket (range start). */
+  month: string;
+  label: string;
+  range: DayRange;
+  totalMinor: number;
+}
+
+/**
+ * Trend of one category over the last `n` weeks / months / years ending at `endDay`.
+ * `exact` = only that category id; otherwise subcategories roll up into the top-level id.
+ */
+export function trendSeries(
+  txs: TxLite[],
+  cats: CatLite[],
+  categoryId: number,
+  exact: boolean,
+  mode: TrendMode,
+  endDay: string,
+  n: number,
+  weekStartDay = 0,
+  monthStartDay = 1,
+): TrendBucket[] {
+  const byId = new Map(cats.map(c => [c.id, c]));
+  const match = txs.filter(
+    t =>
+      t.type !== 'transfer' &&
+      (exact
+        ? t.categoryId === categoryId
+        : topLevelId(byId, t.categoryId) === categoryId),
+  );
+  return Array.from({length: n}, (_, i) => {
+    const off = -(n - 1 - i);
+    let range: DayRange;
+    let label: string;
+    if (mode === 'week') {
+      range = weekRange(endDay, weekStartDay, off);
+      label = `${Number(range.start.slice(8))} ${shortMonth(
+        range.start.slice(0, 7),
+      )}`;
+    } else if (mode === 'year') {
+      range = yearRange(endDay, off);
+      label = range.start.slice(0, 4);
+    } else {
+      const key = shiftMonth(monthKey(endDay), off);
+      range = monthPeriod(key, monthStartDay);
+      label = shortMonth(key);
+    }
+    let total = 0;
+    for (const t of match) {
+      if (inRange(t.day, range)) {
+        total += t.amountMinor;
+      }
+    }
+    return {month: range.start, label, range, totalMinor: total};
+  });
 }

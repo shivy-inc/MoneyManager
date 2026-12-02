@@ -178,6 +178,15 @@ describe('screens render with data', () => {
     expect(text).toContain('Over cap by ₹96.20');
   });
 
+  it('Stats sub: trend, by-day and by-description views', async () => {
+    mockParams = {categoryId: 2, mode: 'month', day: '2026-08-01'};
+    const r = await render(<S.StatsSubScreen />);
+    expect(r.text).toContain('Week');
+    expect(r.text).toContain('Year');
+    expect(r.text).toContain('By description');
+    expect(r.text).toContain('Rent — August');
+  });
+
   it('Accounts: balances include transfers and opening balance', async () => {
     const {text} = await render(<S.AccountsScreen />);
     expect(text).toContain('Net worth');
