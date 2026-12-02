@@ -144,8 +144,8 @@ function StatsPage({
           backgroundColor: t.colors.line2,
           borderRadius: t.radii.md,
         }}>
-        {tabBtn('expense', 'Expense', tot.expense)}
         {tabBtn('income', 'Income', tot.income)}
+        {tabBtn('expense', 'Expense', tot.expense)}
       </View>
       {rows.length === 0 ? (
         <EmptyState
