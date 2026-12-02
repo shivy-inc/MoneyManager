@@ -248,6 +248,8 @@ describe('screens render with data', () => {
     mockParams = {day: '2026-08-20'};
     const created = await render(<S.TxEditScreen />);
     expect(created.text).toContain('New transaction');
+    // No default account: the form guides you to pick one.
+    expect(created.text).toContain('Select account');
     for (const seg of ['Expense', 'Income', 'Transfer']) {
       expect(created.text).toContain(seg);
     }

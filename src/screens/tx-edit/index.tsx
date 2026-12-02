@@ -101,11 +101,9 @@ export function TxEditScreen(): React.JSX.Element {
     return c && c.type === 'expense' ? c.id : null;
   });
   const [payApp, setPayApp] = useState<UpiApp>(appSettings.defaultPaymentApp);
+  // New entries start without an account; the form walks you to it.
   const [accountId, setAccountId] = useState<number | null>(
-    existing?.accountId ??
-      transactions[0]?.accountId ??
-      accounts[0]?.id ??
-      null,
+    existing?.accountId ?? null,
   );
   const [toAccountId, setToAccountId] = useState<number | null>(
     existing?.toAccountId ?? null,
@@ -128,6 +126,32 @@ export function TxEditScreen(): React.JSX.Element {
     setPadOpen(false);
     setSheet(s);
   };
+  /**
+   * New entries are guided: amount → category → account (→ to account).
+   * Called after a step finishes; opens the first thing still missing.
+   * The short delay lets the closing sheet finish before the next one opens.
+   */
+  const guideNext = (state: {
+    categoryId: number | null;
+    accountId: number | null;
+    toAccountId: number | null;
+  }) => {
+    if (isEdit) {
+      return;
+    }
+    const next =
+      kind !== 'transfer' && state.categoryId === null
+        ? 'cat'
+        : state.accountId === null
+        ? 'acc'
+        : kind === 'transfer' && state.toAccountId === null
+        ? 'to'
+        : null;
+    if (next) {
+      setTimeout(() => setSheet(next), 350);
+    }
+  };
+  const current = {categoryId, accountId, toAccountId};
 
   const catById = useMemo(
     () => new Map(categories.map(c => [c.id, c])),
@@ -579,10 +603,7 @@ export function TxEditScreen(): React.JSX.Element {
           onDone={v => {
             setAmount(v);
             setPadOpen(false);
-            // Next step for a new entry: pick the category.
-            if (!isEdit && kind !== 'transfer' && categoryId === null) {
-              setSheet('cat');
-            }
+            guideNext(current);
           }}
         />
       ) : (
@@ -639,6 +660,7 @@ export function TxEditScreen(): React.JSX.Element {
           setCategoryId(id);
           setSheet(null);
           setError(null);
+          guideNext({...current, categoryId: id});
         }}
       />
       <AccountSheet
@@ -650,6 +672,8 @@ export function TxEditScreen(): React.JSX.Element {
         onSelect={id => {
           setAccountId(id);
           setSheet(null);
+          setError(null);
+          guideNext({...current, accountId: id});
         }}
       />
       <AccountSheet
