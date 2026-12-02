@@ -2,7 +2,6 @@ import React, {useState} from 'react';
 import {Pressable, View} from 'react-native';
 import {BottomSheet} from '~/components/BottomSheet';
 import {Icon} from '~/components/Icon';
-import {IconTile} from '~/components/IconTile';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {
@@ -14,6 +13,68 @@ import {
   weekdayLabels,
 } from '~/domain';
 import type {Account, Category} from '~/db/schema';
+
+const COLS = 3;
+
+/** One cell of the 3-column picker grid (name centred, chevron when it opens subcategories). */
+function GridCell({
+  label,
+  selected,
+  chevron,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  chevron?: boolean;
+  onPress: () => void;
+}): React.JSX.Element {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={chevron ? `${label}, has subcategories` : label}
+      accessibilityState={{selected}}
+      onPress={onPress}
+      style={{
+        width: `${100 / COLS}%`,
+        minHeight: 64,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 6,
+        paddingVertical: 8,
+        borderRightWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: t.colors.line2,
+        backgroundColor: selected ? t.colors.tealSoft : 'transparent',
+      }}>
+      <Text
+        variant="callout"
+        color={selected ? 'tealText' : 'ink'}
+        numberOfLines={2}
+        style={{textAlign: 'center'}}>
+        {label}
+      </Text>
+      {chevron ? (
+        <Icon name="chevD" size={14} color={t.colors.ink3} strokeWidth={2} />
+      ) : null}
+    </Pressable>
+  );
+}
+
+function Grid({children}: {children: React.ReactNode}): React.JSX.Element {
+  const t = useTheme();
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        borderTopWidth: 1,
+        borderColor: t.colors.line2,
+      }}>
+      {children}
+    </View>
+  );
+}
 
 export function CategorySheet({
   visible,
@@ -38,69 +99,88 @@ export function CategorySheet({
   topLevelOnly?: boolean;
 }): React.JSX.Element {
   const t = useTheme();
+  // Parent whose subcategories are showing; null = top-level grid.
+  const [openId, setOpenId] = useState<number | null>(null);
+  React.useEffect(() => {
+    if (visible) {
+      setOpenId(null);
+    }
+  }, [visible]);
   const parents = categories.filter(
     c => c.type === type && !c.parentId && c.id !== excludeId,
   );
-  const row = (c: Category, indent: boolean) => {
-    const on = c.id === selectedId;
-    return (
-      <Pressable
-        key={c.id}
-        accessibilityRole="button"
-        accessibilityState={{selected: on}}
-        onPress={() => onSelect(c.id)}
-        style={{
-          minHeight: 48,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 12,
-          paddingLeft: indent ? 56 : 16,
-          paddingRight: 16,
-          backgroundColor: on ? t.colors.tealSoft : 'transparent',
-        }}>
-        {!indent ? (
-          <IconTile
-            icon={c.icon ?? 'spark'}
-            color={c.color ?? t.colors.teal}
-            size={32}
-          />
-        ) : null}
-        <Text variant={indent ? 'callout' : 'bodyStrong'} style={{flex: 1}}>
-          {c.name}
-        </Text>
-        {on ? (
-          <Icon
-            name="check"
-            size={18}
-            color={t.colors.tealText}
-            strokeWidth={2.5}
-          />
-        ) : null}
-      </Pressable>
-    );
-  };
+  const subsOf = (id: number) =>
+    topLevelOnly
+      ? []
+      : categories.filter(c => c.parentId === id && c.id !== excludeId);
+  const selected = categories.find(c => c.id === selectedId);
+  const open = categories.find(c => c.id === openId);
+  const subs = open ? subsOf(open.id) : [];
+
   return (
     <BottomSheet visible={visible} title="Category" onClose={onClose}>
-      {allowNone ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onSelect(null)}
-          style={{
-            minHeight: 48,
-            justifyContent: 'center',
-            paddingHorizontal: 16,
-          }}>
-          <Text variant="body">None (top level)</Text>
-        </Pressable>
-      ) : null}
-      {parents.map(p => (
-        <View key={p.id}>
-          {row(p, false)}
-          {(topLevelOnly ? [] : categories)
-            .filter(c => c.parentId === p.id && c.id !== excludeId)
-            .map(c => row(c, true))}
-        </View>
-      ))}
+      {open ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to categories"
+            onPress={() => setOpenId(null)}
+            style={{
+              minHeight: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 12,
+            }}>
+            <Icon
+              name="chevL"
+              size={18}
+              color={t.colors.tealText}
+              strokeWidth={2.25}
+            />
+            <Text variant="bodyStrong" color="tealText">
+              {open.name}
+            </Text>
+          </Pressable>
+          <Grid>
+            <GridCell
+              label={`All ${open.name}`}
+              selected={selectedId === open.id}
+              onPress={() => onSelect(open.id)}
+            />
+            {subs.map(c => (
+              <GridCell
+                key={c.id}
+                label={c.name}
+                selected={c.id === selectedId}
+                onPress={() => onSelect(c.id)}
+              />
+            ))}
+          </Grid>
+        </>
+      ) : (
+        <Grid>
+          {allowNone ? (
+            <GridCell
+              label="None (top level)"
+              selected={selectedId === null}
+              onPress={() => onSelect(null)}
+            />
+          ) : null}
+          {parents.map(p => {
+            const hasSubs = subsOf(p.id).length > 0;
+            return (
+              <GridCell
+                key={p.id}
+                label={p.name}
+                chevron={hasSubs}
+                selected={p.id === selectedId || selected?.parentId === p.id}
+                onPress={() => (hasSubs ? setOpenId(p.id) : onSelect(p.id))}
+              />
+            );
+          })}
+        </Grid>
+      )}
     </BottomSheet>
   );
 }
@@ -120,38 +200,18 @@ export function AccountSheet({
   onClose: () => void;
   onSelect: (id: number) => void;
 }): React.JSX.Element {
-  const t = useTheme();
   return (
     <BottomSheet visible={visible} title={title} onClose={onClose}>
-      {accounts.map(a => (
-        <Pressable
-          key={a.id}
-          accessibilityRole="button"
-          accessibilityState={{selected: a.id === selectedId}}
-          onPress={() => onSelect(a.id)}
-          style={{
-            minHeight: 52,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-            paddingHorizontal: 16,
-            backgroundColor:
-              a.id === selectedId ? t.colors.tealSoft : 'transparent',
-          }}>
-          <IconTile icon="wallet" color={a.color ?? t.colors.teal} size={32} />
-          <Text variant="bodyStrong" style={{flex: 1}}>
-            {a.name}
-          </Text>
-          {a.id === selectedId ? (
-            <Icon
-              name="check"
-              size={18}
-              color={t.colors.tealText}
-              strokeWidth={2.5}
-            />
-          ) : null}
-        </Pressable>
-      ))}
+      <Grid>
+        {accounts.map(a => (
+          <GridCell
+            key={a.id}
+            label={a.name}
+            selected={a.id === selectedId}
+            onPress={() => onSelect(a.id)}
+          />
+        ))}
+      </Grid>
     </BottomSheet>
   );
 }
