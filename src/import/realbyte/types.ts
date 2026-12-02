@@ -139,6 +139,8 @@ export interface MappedUpiPayee {
   upiId: string;
   name: string | null;
   categoryUid: string | null;
+  description?: string | null;
+  note?: string | null;
 }
 
 export interface ImportIssue {

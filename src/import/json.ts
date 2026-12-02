@@ -152,6 +152,8 @@ export function parseJson(text: string): ParsedBackup {
       .map(p => ({
         upiId: String(p.upiId),
         name: str(p.name),
+        description: str(p.description),
+        note: str(p.note),
         categoryUid:
           p.categoryId !== null &&
           p.categoryId !== undefined &&

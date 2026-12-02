@@ -114,6 +114,8 @@ export const upiPayees = sqliteTable('upi_payees', {
   upiId: text('upi_id').primaryKey(),
   name: text('name'),
   categoryId: integer('category_id').references(() => categories.id),
+  description: text('description'),
+  note: text('note'),
   updatedAt: text('updated_at')
     .notNull()
     .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),

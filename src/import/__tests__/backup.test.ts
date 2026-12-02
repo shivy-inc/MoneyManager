@@ -227,14 +227,26 @@ describe('UPI payee memory', () => {
       color: '#222',
       monthlyCapMinor: null,
     });
-    await rememberUpiPayee(db, ' Shop@OKHDFC ', 'Shop', other);
-    await rememberUpiPayee(db, 'shop@okhdfc', 'Sharma Store', food);
+    await rememberUpiPayee(db, ' Shop@OKHDFC ', {
+      name: 'Shop',
+      categoryId: other,
+      description: 'Old',
+      note: 'old note',
+    });
+    await rememberUpiPayee(db, 'shop@okhdfc', {
+      name: 'Sharma Store',
+      categoryId: food,
+      description: ' Groceries ',
+      note: '',
+    });
     let snap = await loadAll(db);
     expect(snap.upiPayees).toHaveLength(1);
     expect(snap.upiPayees[0]).toMatchObject({
       upiId: 'shop@okhdfc',
       name: 'Sharma Store',
       categoryId: food,
+      description: 'Groceries',
+      note: null,
     });
 
     const json = exportJson(snap);
@@ -247,6 +259,7 @@ describe('UPI payee memory', () => {
     expect(snap.upiPayees[0]).toMatchObject({
       upiId: 'shop@okhdfc',
       categoryId: restoredFood,
+      description: 'Groceries',
     });
 
     const restoredOther = snap.categories.find(c => c.name === 'Other')!.id;

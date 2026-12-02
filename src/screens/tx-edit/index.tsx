@@ -77,10 +77,18 @@ export function TxEditScreen(): React.JSX.Element {
       ? minorToInput(upi.am)
       : '',
   );
+  // What was last used for a scanned UPI ID (category, description, note).
+  const known = upi
+    ? upiPayees.find(p => p.upiId === upi.pa.trim().toLowerCase())
+    : undefined;
   const [description, setDescription] = useState(
-    existing?.description ?? (upi ? upi.pn ?? upi.pa : ''),
+    existing?.description ??
+      (upi ? known?.description ?? upi.pn ?? upi.pa : ''),
   );
-  const [note, setNote] = useState(existing?.note ?? upi?.tn ?? '');
+  // The QR's own note wins over the remembered one.
+  const [note, setNote] = useState(
+    existing?.note ?? upi?.tn ?? known?.note ?? '',
+  );
   // A scanned UPI ID we've paid before brings back its category.
   const [categoryId, setCategoryId] = useState<number | null>(() => {
     if (existing) {
@@ -89,7 +97,6 @@ export function TxEditScreen(): React.JSX.Element {
     if (!upi) {
       return null;
     }
-    const known = upiPayees.find(p => p.upiId === upi.pa.trim().toLowerCase());
     const c = categories.find(x => x.id === known?.categoryId);
     return c && c.type === 'expense' ? c.id : null;
   });
@@ -200,7 +207,7 @@ export function TxEditScreen(): React.JSX.Element {
     nav.goBack();
   };
 
-  /** Save the expense, remember the payee's category, then hand off to the UPI app. */
+  /** Save the expense, remember the payee's category/description/note, then hand off to the UPI app. */
   const pay = async () => {
     const minor = validate();
     if (minor === null || accountId === null || !upi) {
@@ -221,7 +228,12 @@ export function TxEditScreen(): React.JSX.Element {
       return;
     }
     await persist(minor, accountId);
-    await rememberUpiPayee(upi.pa, upi.pn, categoryId);
+    await rememberUpiPayee(upi.pa, {
+      name: upi.pn,
+      categoryId,
+      description,
+      note,
+    });
     nav.goBack();
     await Linking.openURL(link).catch(() =>
       Alert.alert(

@@ -267,6 +267,8 @@ describe('screens render with data', () => {
           upiId: 'shop@okhdfc',
           name: 'Sharma Store',
           categoryId: 3,
+          description: 'Weekly groceries',
+          note: 'Remembered note',
           updatedAt: '',
         },
       ],
@@ -282,7 +284,9 @@ describe('screens render with data', () => {
     expect(pay.text).not.toContain('Transfer');
     const json = JSON.stringify(pay.tree.toJSON());
     expect(pay.text).toContain('120.50');
-    expect(json).toContain('"value":"Sharma Store"');
+    // Remembered description/note are copied in.
+    expect(json).toContain('"value":"Weekly groceries"');
+    expect(json).toContain('"value":"Remembered note"');
 
     mockParams = {upi: {pa: 'new@ybl', pn: null, am: null, tn: null}};
     const fresh = await render(<S.TxEditScreen />);

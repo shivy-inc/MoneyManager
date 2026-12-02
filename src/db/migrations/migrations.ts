@@ -17,6 +17,13 @@ export const journal = {
       tag: '0001_upi_payees',
       breakpoints: true,
     },
+    {
+      idx: 2,
+      version: '6',
+      when: 1796222974213,
+      tag: '0002_upi_payee_text',
+      breakpoints: true,
+    },
   ],
 };
 
@@ -25,6 +32,8 @@ export const migrations: Record<string, string> = {
     "CREATE TABLE `accounts` (\n\t`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,\n\t`name` text NOT NULL,\n\t`kind` text NOT NULL,\n\t`opening_minor` integer DEFAULT 0 NOT NULL,\n\t`color` text,\n\t`sort` integer DEFAULT 0 NOT NULL,\n\t`archived` integer DEFAULT false NOT NULL,\n\t`source_uid` text\n);\n--> statement-breakpoint\nCREATE TABLE `categories` (\n\t`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,\n\t`name` text NOT NULL,\n\t`type` text NOT NULL,\n\t`parent_id` integer,\n\t`icon` text,\n\t`color` text,\n\t`monthly_cap_minor` integer,\n\t`sort` integer DEFAULT 0 NOT NULL,\n\t`source_uid` text\n);\n--> statement-breakpoint\nCREATE INDEX `categories_parent_idx` ON `categories` (`parent_id`);--> statement-breakpoint\nCREATE TABLE `recurrences` (\n\t`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,\n\t`type` text NOT NULL,\n\t`amount_minor` integer NOT NULL,\n\t`description` text,\n\t`category_id` integer,\n\t`account_id` integer NOT NULL,\n\t`to_account_id` integer,\n\t`every` integer DEFAULT 1 NOT NULL,\n\t`next_date` text NOT NULL,\n\t`end_date` text,\n\t`source_uid` text,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`to_account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action\n);\n--> statement-breakpoint\nCREATE TABLE `settings` (\n\t`key` text PRIMARY KEY NOT NULL,\n\t`value` text NOT NULL\n);\n--> statement-breakpoint\nCREATE TABLE `transactions` (\n\t`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,\n\t`type` text NOT NULL,\n\t`amount_minor` integer NOT NULL,\n\t`description` text,\n\t`note` text,\n\t`category_id` integer,\n\t`account_id` integer NOT NULL,\n\t`to_account_id` integer,\n\t`occurred_at` text NOT NULL,\n\t`day` text NOT NULL,\n\t`recurrence_id` integer,\n\t`source_uid` text,\n\t`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,\n\t`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`to_account_id`) REFERENCES `accounts`(`id`) ON UPDATE no action ON DELETE no action,\n\tFOREIGN KEY (`recurrence_id`) REFERENCES `recurrences`(`id`) ON UPDATE no action ON DELETE no action\n);\n--> statement-breakpoint\nCREATE INDEX `transactions_day_idx` ON `transactions` (`day`);--> statement-breakpoint\nCREATE INDEX `transactions_category_day_idx` ON `transactions` (`category_id`,`day`);--> statement-breakpoint\nCREATE INDEX `transactions_account_idx` ON `transactions` (`account_id`);--> statement-breakpoint\nCREATE UNIQUE INDEX `transactions_source_uid_unique` ON `transactions` (`source_uid`);",
   m0001:
     "CREATE TABLE `upi_payees` (\n\t`upi_id` text PRIMARY KEY NOT NULL,\n\t`name` text,\n\t`category_id` integer,\n\t`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action\n);\n",
+  m0002:
+    'ALTER TABLE `upi_payees` ADD `description` text;--> statement-breakpoint\nALTER TABLE `upi_payees` ADD `note` text;',
 };
 
 export default {journal, migrations};

@@ -274,11 +274,13 @@ export async function applyBundle(
 
     for (const p of bundle.upiPayees ?? []) {
       await db.run(
-        'insert or ignore into upi_payees (upi_id, name, category_id) values (?, ?, ?)',
+        'insert or ignore into upi_payees (upi_id, name, category_id, description, note) values (?, ?, ?, ?, ?)',
         [
           p.upiId.trim().toLowerCase(),
           p.name,
           p.categoryUid ? categoryIds.get(p.categoryUid) ?? null : null,
+          p.description ?? null,
+          p.note ?? null,
         ],
       );
     }

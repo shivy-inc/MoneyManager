@@ -13,6 +13,7 @@ import {
   saveCategory as repoSaveCategory,
   seedDefaults as repoSeedDefaults,
   rememberUpiPayee as repoRememberUpiPayee,
+  type UpiPayeeMemory,
   resetAll as repoResetAll,
   setSetting as repoSetSetting,
   updateTransaction,
@@ -45,11 +46,7 @@ interface DataState extends Snapshot {
   setSetting: (key: string, value: string | null) => Promise<void>;
   seedDefaults: () => Promise<void>;
   resetAll: () => Promise<void>;
-  rememberUpiPayee: (
-    upiId: string,
-    name: string | null,
-    categoryId: number | null,
-  ) => Promise<void>;
+  rememberUpiPayee: (upiId: string, memory: UpiPayeeMemory) => Promise<void>;
 }
 
 const empty: Snapshot = {
@@ -141,8 +138,8 @@ export const useData = create<DataState>((set, get) => {
       await repoResetAll(db());
       await reload();
     },
-    rememberUpiPayee: async (upiId, name, categoryId) => {
-      await repoRememberUpiPayee(db(), upiId, name, categoryId);
+    rememberUpiPayee: async (upiId, memory) => {
+      await repoRememberUpiPayee(db(), upiId, memory);
       await reload();
     },
   };

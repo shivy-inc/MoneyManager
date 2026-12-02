@@ -15,6 +15,13 @@
       "when": 1796222128786,
       "tag": "0001_upi_payees",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796222974213,
+      "tag": "0002_upi_payee_text",
+      "breakpoints": true
     }
   ]
 }
