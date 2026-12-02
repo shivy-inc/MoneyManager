@@ -61,6 +61,7 @@ export function TransactionSettingsScreen(): React.JSX.Element {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{padding: 16, gap: 16}}

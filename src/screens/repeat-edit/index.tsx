@@ -176,6 +176,8 @@ export function RepeatEditScreen(): React.JSX.Element {
   return (
     <View style={{flex: 1, backgroundColor: t.colors.bg}}>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="interactive"
         alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: 16, gap: 14, paddingBottom: 24}}>

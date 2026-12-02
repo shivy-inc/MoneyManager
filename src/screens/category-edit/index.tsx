@@ -109,6 +109,8 @@ export function CategoryEditScreen(): React.JSX.Element {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
       alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{padding: 16, gap: 16, paddingBottom: 40}}
