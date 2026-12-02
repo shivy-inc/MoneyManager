@@ -268,6 +268,7 @@ export function CategoryEditScreen(): React.JSX.Element {
         selectedId={parentId}
         excludeId={existing?.id}
         allowNone
+        topLevelOnly
         onClose={() => setSheet(null)}
         onSelect={id => {
           // only top-level categories can be parents

@@ -24,6 +24,7 @@ export function CategorySheet({
   onClose,
   onSelect,
   allowNone,
+  topLevelOnly,
 }: {
   visible: boolean;
   type: 'expense' | 'income';
@@ -33,6 +34,8 @@ export function CategorySheet({
   onClose: () => void;
   onSelect: (id: number | null) => void;
   allowNone?: boolean;
+  /** Only list top-level categories (used when choosing a parent). */
+  topLevelOnly?: boolean;
 }): React.JSX.Element {
   const t = useTheme();
   const parents = categories.filter(
@@ -93,7 +96,7 @@ export function CategorySheet({
       {parents.map(p => (
         <View key={p.id}>
           {row(p, false)}
-          {categories
+          {(topLevelOnly ? [] : categories)
             .filter(c => c.parentId === p.id && c.id !== excludeId)
             .map(c => row(c, true))}
         </View>
