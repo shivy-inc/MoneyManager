@@ -301,8 +301,8 @@ export function TxEditScreen(): React.JSX.Element {
           value={kind}
           onChange={changeKind}
           options={[
-            {value: 'expense', label: 'Expense'},
             {value: 'income', label: 'Income'},
+            {value: 'expense', label: 'Expense'},
             {value: 'transfer', label: 'Transfer'},
           ]}
         />
