@@ -16,7 +16,6 @@ import {
   formatMoney,
   groupByDay,
   shiftMonth,
-  todayLocal,
 } from '~/domain';
 import {useData} from '~/stores/data';
 import {
@@ -308,11 +307,9 @@ function MonthList({month}: {month: string}): React.JSX.Element {
             title={monthTx.length === 0 ? 'Nothing here yet' : 'No matches'}
             body={
               monthTx.length === 0
-                ? 'No transactions this month. Add one to get started.'
+                ? 'No transactions this month. Tap + to add one.'
                 : 'Try a different search.'
             }
-            action={monthTx.length === 0 ? 'Add transaction' : undefined}
-            onAction={() => nav.navigate('TxEdit', {day: todayLocal()})}
           />
         )
       }
