@@ -18,6 +18,9 @@ export function TextField({
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={t.colors.ink3}
+        // Single-line fields get the ✓/Done key and close the keyboard; multiline keeps Enter.
+        returnKeyType={rest.multiline ? 'default' : 'done'}
+        submitBehavior={rest.multiline ? 'newline' : 'blurAndSubmit'}
         {...rest}
         style={[
           t.typography.body,
