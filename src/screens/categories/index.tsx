@@ -1,6 +1,6 @@
 import React from 'react';
 import {ScrollView, View} from 'react-native';
-import {Button} from '~/components/Button';
+import {HeaderAddButton} from '~/components/HeaderAddButton';
 import {Card} from '~/components/Card';
 import {Divider, ListRow} from '~/components/ListRow';
 import {SectionHeader} from '~/components/SectionHeader';
@@ -10,6 +10,10 @@ import {useNav} from '~/layout/useNav';
 import {formatMoney} from '~/domain';
 import {useData} from '~/stores/data';
 import type {Category} from '~/db/schema';
+
+const NewCategoryButton = () => (
+  <HeaderAddButton label="New category" screen="CategoryEdit" params={{}} />
+);
 
 export function CategoriesScreen(): React.JSX.Element {
   const t = useTheme();
@@ -63,6 +67,9 @@ export function CategoriesScreen(): React.JSX.Element {
       </View>
     );
   };
+  React.useLayoutEffect(() => {
+    nav.setOptions({headerRight: NewCategoryButton});
+  }, [nav]);
   return (
     <ScrollView
       alwaysBounceVertical={false}
@@ -70,10 +77,6 @@ export function CategoriesScreen(): React.JSX.Element {
       contentContainerStyle={{padding: 16, gap: 16, paddingBottom: 32}}>
       {section('Expense', 'expense')}
       {section('Income', 'income')}
-      <Button
-        label="New category"
-        onPress={() => nav.navigate('CategoryEdit', {})}
-      />
     </ScrollView>
   );
 }
