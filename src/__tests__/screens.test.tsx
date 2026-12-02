@@ -281,7 +281,7 @@ describe('screens render with data', () => {
     expect(pay.text).toContain('Pay with PhonePe');
     expect(pay.text).not.toContain('Transfer');
     const json = JSON.stringify(pay.tree.toJSON());
-    expect(json).toContain('"value":"120.50"');
+    expect(pay.text).toContain('120.50');
     expect(json).toContain('"value":"Sharma Store"');
 
     mockParams = {upi: {pa: 'new@ybl', pn: null, am: null, tn: null}};

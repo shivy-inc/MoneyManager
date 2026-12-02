@@ -1,17 +1,19 @@
 import React, {useMemo, useState} from 'react';
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
   ScrollView,
   Switch,
-  TextInput,
   View,
 } from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {AmountField} from '~/components/AmountField';
+import {AmountPad} from '~/components/AmountPad';
 import {Button} from '~/components/Button';
 import {Icon} from '~/components/Icon';
 import {IconTile} from '~/components/IconTile';
@@ -24,7 +26,7 @@ import {useNav} from '~/layout/useNav';
 import {
   longDayLabel,
   minorToInput,
-  parseAmount,
+  evaluateAmount,
   suggestDescriptions,
   todayLocal,
 } from '~/domain';
@@ -33,6 +35,12 @@ import {UPI_APP_NAMES, UpiApp, UpiPayee, buildUpiLink} from '~/utils/upi';
 import {AccountSheet, CategorySheet, DateSheet} from './pickers';
 
 type Kind = 'expense' | 'income' | 'transfer';
+
+/** Positive paise from the keypad text (a plain number or an expression). */
+const validAmount = (text: string): number | null => {
+  const v = evaluateAmount(text);
+  return v !== null && v > 0 ? v : null;
+};
 
 export function TxEditScreen(): React.JSX.Element {
   const t = useTheme();
@@ -102,6 +110,17 @@ export function TxEditScreen(): React.JSX.Element {
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  // New entries start on the keypad; scanned codes with an amount and edits don't.
+  const [padOpen, setPadOpen] = useState(!existing && !upi?.am);
+  const openPad = () => {
+    Keyboard.dismiss();
+    setSheet(null);
+    setPadOpen(true);
+  };
+  const openSheet = (s: 'cat' | 'acc' | 'to' | 'date') => {
+    setPadOpen(false);
+    setSheet(s);
+  };
 
   const catById = useMemo(
     () => new Map(categories.map(c => [c.id, c])),
@@ -138,7 +157,7 @@ export function TxEditScreen(): React.JSX.Element {
 
   /** Returns the amount in paise when the form is complete, else shows an error. */
   const validate = (): number | null => {
-    const minor = parseAmount(amount);
+    const minor = validAmount(amount);
     if (!minor) {
       setError('Enter an amount greater than zero.');
       return null;
@@ -375,7 +394,7 @@ export function TxEditScreen(): React.JSX.Element {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Date: ${longDayLabel(day)}`}
-              onPress={() => setSheet('date')}
+              onPress={() => openSheet('date')}
               style={{
                 minHeight: 48,
                 flexDirection: 'row',
@@ -456,55 +475,19 @@ export function TxEditScreen(): React.JSX.Element {
             </Pressable>
           </View>
         ) : null}
-        <View style={{gap: 6}}>
-          <Text variant="caption" color="ink2">
-            Amount
-          </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              minHeight: 56,
-              paddingHorizontal: 12,
-              backgroundColor: t.colors.surface,
-              borderWidth: 1.5,
-              borderColor:
-                error && !parseAmount(amount) ? t.colors.red : t.colors.teal,
-              borderRadius: t.radii.md,
-              gap: 8,
-            }}>
-            <Text variant="headline" color="ink2">
-              ₹
-            </Text>
-            <TextInput
-              accessibilityLabel="Amount"
-              keyboardType="decimal-pad"
-              placeholder="0.00"
-              placeholderTextColor={t.colors.ink3}
-              value={amount}
-              onChangeText={v => {
-                setAmount(v);
-                setError(null);
-              }}
-              style={[
-                t.typography.display,
-                {
-                  flex: 1,
-                  color: kind === 'income' ? t.colors.blue : t.colors.ink,
-                  fontVariant: ['tabular-nums'],
-                },
-              ]}
-            />
-            <Text variant="caption" color="ink2">
-              {appSettings.currency}
-            </Text>
-          </View>
-        </View>
+        <AmountField
+          value={amount}
+          currency={appSettings.currency}
+          active={padOpen}
+          invalid={!!error && !validAmount(amount)}
+          color={kind === 'income' ? t.colors.blue : undefined}
+          onPress={openPad}
+        />
         {kind !== 'transfer'
           ? field(
               'Category',
               cat?.name ?? '',
-              () => setSheet('cat'),
+              () => openSheet('cat'),
               cat ? (
                 <IconTile
                   icon={cat.icon ?? parent?.icon ?? 'spark'}
@@ -518,16 +501,17 @@ export function TxEditScreen(): React.JSX.Element {
         {field(
           kind === 'transfer' ? 'From account' : 'Account',
           acc?.name ?? '',
-          () => setSheet('acc'),
+          () => openSheet('acc'),
         )}
         {kind === 'transfer'
-          ? field('To account', toAcc?.name ?? '', () => setSheet('to'))
+          ? field('To account', toAcc?.name ?? '', () => openSheet('to'))
           : null}
         <View>
           <TextField
             label="Description"
             value={description}
             onChangeText={setDescription}
+            onFocus={() => setPadOpen(false)}
             placeholder="What was it for?"
           />
           {suggestions.length > 0 ? (
@@ -562,6 +546,7 @@ export function TxEditScreen(): React.JSX.Element {
           label="Note (optional)"
           value={note}
           onChangeText={setNote}
+          onFocus={() => setPadOpen(false)}
           placeholder="Add a note"
           multiline
         />
@@ -571,48 +556,67 @@ export function TxEditScreen(): React.JSX.Element {
           </Text>
         ) : null}
       </ScrollView>
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: 10,
-          padding: 16,
-          paddingBottom: insets.bottom + 12,
-          borderTopWidth: 1,
-          borderTopColor: t.colors.line,
-        }}>
-        {isEdit ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Delete transaction"
-            onPress={remove}
-            style={{
-              width: 52,
-              borderRadius: t.radii.md,
-              backgroundColor: t.colors.redSoft,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Icon name="trash" size={20} color={t.colors.redText} />
-          </Pressable>
-        ) : null}
-        <Button
-          label="Cancel"
-          kind="secondary"
-          onPress={() => nav.goBack()}
-          style={{flex: 1}}
+      {padOpen ? (
+        <AmountPad
+          value={amount}
+          onChange={v => {
+            setAmount(v);
+            setError(null);
+          }}
+          onClose={() => setPadOpen(false)}
+          onDone={v => {
+            setAmount(v);
+            setPadOpen(false);
+            // Next step for a new entry: pick the category.
+            if (!isEdit && kind !== 'transfer' && categoryId === null) {
+              setSheet('cat');
+            }
+          }}
         />
-        <Button
-          label={
-            upi
-              ? `Pay with ${UPI_APP_NAMES[payApp]}`
-              : isEdit
-              ? 'Save changes'
-              : 'Save'
-          }
-          onPress={upi ? pay : save}
-          style={{flex: upi ? 2 : 1}}
-        />
-      </View>
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 10,
+            padding: 16,
+            paddingBottom: insets.bottom + 12,
+            borderTopWidth: 1,
+            borderTopColor: t.colors.line,
+          }}>
+          {isEdit ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Delete transaction"
+              onPress={remove}
+              style={{
+                width: 52,
+                borderRadius: t.radii.md,
+                backgroundColor: t.colors.redSoft,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Icon name="trash" size={20} color={t.colors.redText} />
+            </Pressable>
+          ) : null}
+          <Button
+            label="Cancel"
+            kind="secondary"
+            onPress={() => nav.goBack()}
+            style={{flex: 1}}
+          />
+          <Button
+            label={
+              upi
+                ? `Pay with ${UPI_APP_NAMES[payApp]}`
+                : isEdit
+                ? 'Save changes'
+                : 'Save'
+            }
+            onPress={upi ? pay : save}
+            style={{flex: upi ? 2 : 1}}
+          />
+        </View>
+      )}
       <CategorySheet
         visible={sheet === 'cat'}
         type={kind === 'income' ? 'income' : 'expense'}

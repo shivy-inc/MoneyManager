@@ -1,7 +1,9 @@
 import React, {useState} from 'react';
-import {Alert, Pressable, ScrollView, View} from 'react-native';
+import {Alert, Keyboard, Pressable, ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {AmountField} from '~/components/AmountField';
+import {AmountPad} from '~/components/AmountPad';
 import {Button} from '~/components/Button';
 import {Icon} from '~/components/Icon';
 import {IconTile} from '~/components/IconTile';
@@ -10,7 +12,7 @@ import {Text} from '~/components/Text';
 import {TextField} from '~/components/TextField';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
-import {longDayLabel, minorToInput, parseAmount, todayLocal} from '~/domain';
+import {evaluateAmount, longDayLabel, minorToInput, todayLocal} from '~/domain';
 import {getDb} from '~/db/client';
 import {AnyDb, deleteRecurrence, saveRecurrence} from '~/api/repo';
 import {useData} from '~/stores/data';
@@ -48,6 +50,16 @@ export function RepeatEditScreen(): React.JSX.Element {
     null,
   );
   const [error, setError] = useState<string | null>(null);
+  const [padOpen, setPadOpen] = useState(!existing);
+  const openPad = () => {
+    Keyboard.dismiss();
+    setSheet(null);
+    setPadOpen(true);
+  };
+  const openSheet = (s: 'cat' | 'acc' | 'to' | 'date') => {
+    setPadOpen(false);
+    setSheet(s);
+  };
 
   React.useLayoutEffect(() => {
     nav.setOptions({title: existing ? 'Edit repeat' : 'New repeat'});
@@ -69,7 +81,7 @@ export function RepeatEditScreen(): React.JSX.Element {
   };
 
   const save = async () => {
-    const minor = parseAmount(amount);
+    const minor = evaluateAmount(amount);
     if (!minor || minor <= 0) {
       return setError('Enter an amount greater than zero.');
     }
@@ -190,7 +202,7 @@ export function RepeatEditScreen(): React.JSX.Element {
             {value: 'transfer', label: 'Transfer'},
           ]}
         />
-        {field('Next date', longDayLabel(nextDate), () => setSheet('date'))}
+        {field('Next date', longDayLabel(nextDate), () => openSheet('date'))}
         <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
           <Text variant="callout" color="ink2" style={{flex: 1}}>
             Repeats every
@@ -201,21 +213,18 @@ export function RepeatEditScreen(): React.JSX.Element {
           </Text>
           {stepBtn('More months', '+', () => setEvery(Math.min(12, every + 1)))}
         </View>
-        <TextField
-          label={`Amount (${appSettings.currency})`}
+        <AmountField
           value={amount}
-          onChangeText={v => {
-            setAmount(v);
-            setError(null);
-          }}
-          keyboardType="decimal-pad"
-          placeholder="0"
+          currency={appSettings.currency}
+          active={padOpen}
+          color={kind === 'income' ? t.colors.blue : undefined}
+          onPress={openPad}
         />
         {kind !== 'transfer'
           ? field(
               'Category',
               cat?.name ?? '',
-              () => setSheet('cat'),
+              () => openSheet('cat'),
               cat ? (
                 <IconTile
                   icon={cat.icon ?? parent?.icon ?? 'spark'}
@@ -229,15 +238,16 @@ export function RepeatEditScreen(): React.JSX.Element {
         {field(
           kind === 'transfer' ? 'From account' : 'Account',
           acc?.name ?? '',
-          () => setSheet('acc'),
+          () => openSheet('acc'),
         )}
         {kind === 'transfer'
-          ? field('To account', toAcc?.name ?? '', () => setSheet('to'))
+          ? field('To account', toAcc?.name ?? '', () => openSheet('to'))
           : null}
         <TextField
           label="Description"
           value={description}
           onChangeText={setDescription}
+          onFocus={() => setPadOpen(false)}
           placeholder="e.g. Rent"
         />
         <Text variant="footnote" color="ink2">
@@ -250,29 +260,44 @@ export function RepeatEditScreen(): React.JSX.Element {
           </Text>
         ) : null}
       </ScrollView>
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: 10,
-          padding: 16,
-          paddingBottom: insets.bottom + 12,
-        }}>
-        {existing ? (
+      {padOpen ? (
+        <AmountPad
+          value={amount}
+          onChange={v => {
+            setAmount(v);
+            setError(null);
+          }}
+          onClose={() => setPadOpen(false)}
+          onDone={v => {
+            setAmount(v);
+            setPadOpen(false);
+          }}
+        />
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: 10,
+            padding: 16,
+            paddingBottom: insets.bottom + 12,
+          }}>
+          {existing ? (
+            <Button
+              label="Stop"
+              kind="secondary"
+              onPress={remove}
+              style={{flex: 1}}
+            />
+          ) : null}
           <Button
-            label="Stop"
+            label="Cancel"
             kind="secondary"
-            onPress={remove}
+            onPress={() => nav.goBack()}
             style={{flex: 1}}
           />
-        ) : null}
-        <Button
-          label="Cancel"
-          kind="secondary"
-          onPress={() => nav.goBack()}
-          style={{flex: 1}}
-        />
-        <Button label="Save" onPress={save} style={{flex: 1}} />
-      </View>
+          <Button label="Save" onPress={save} style={{flex: 1}} />
+        </View>
+      )}
 
       <CategorySheet
         visible={sheet === 'cat'}
