@@ -1,4 +1,4 @@
-package com.moneymanager
+package `in`.co.shivy.moneymanager
 
 import android.app.Application
 import com.facebook.react.PackageList

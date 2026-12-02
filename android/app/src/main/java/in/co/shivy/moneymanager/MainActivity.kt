@@ -1,4 +1,4 @@
-package com.moneymanager
+package `in`.co.shivy.moneymanager
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
