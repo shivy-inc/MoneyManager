@@ -14,3 +14,4 @@ export {ImportExportScreen} from './import-export';
 export {ScanQrScreen} from './scan-qr';
 export {StatsSubScreen} from './stats-sub';
 export {CategorySubsScreen} from './category-subs';
+export {RepeatEditScreen} from './repeat-edit';

@@ -24,6 +24,7 @@ export type MoreStackParams = {
   TransactionSettings: undefined;
   Backup: undefined;
   Repeats: undefined;
+  RepeatEdit: {recurrenceId?: number};
   Categories: undefined;
   CategorySubs: {categoryId: number};
   CategoryEdit: {categoryId?: number; parentId?: number};

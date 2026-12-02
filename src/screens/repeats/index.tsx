@@ -1,24 +1,32 @@
 import React from 'react';
-import {Alert, ScrollView} from 'react-native';
+import {ScrollView} from 'react-native';
 import {Card} from '~/components/Card';
 import {EmptyState} from '~/components/EmptyState';
 import {Divider, ListRow} from '~/components/ListRow';
 import {useTheme} from '~/layout/ThemeProvider';
 import {formatMoney} from '~/domain';
-import {getDb} from '~/db/client';
-import {AnyDb, deleteRecurrence} from '~/api/repo';
+import {HeaderAddButton} from '~/components/HeaderAddButton';
+import {useNav} from '~/layout/useNav';
 import {useData} from '~/stores/data';
+
+const NewRepeatButton = () => (
+  <HeaderAddButton label="New repeat" screen="RepeatEdit" params={{}} />
+);
 
 export function RepeatsScreen(): React.JSX.Element {
   const t = useTheme();
-  const {recurrences, categories, reload} = useData();
+  const nav = useNav();
+  React.useLayoutEffect(() => {
+    nav.setOptions({headerRight: NewRepeatButton});
+  }, [nav]);
+  const {recurrences, categories} = useData();
   const cat = new Map(categories.map(c => [c.id, c.name]));
   if (recurrences.length === 0) {
     return (
       <EmptyState
         icon="repeat"
         title="No repeats"
-        body="Turn on Repeat when adding a transaction and it is created for you each month."
+        body="Tap + to add one, or turn on Repeat when adding a transaction."
       />
     );
   }
@@ -44,26 +52,7 @@ export function RepeatsScreen(): React.JSX.Element {
               value={formatMoney(
                 r.type === 'expense' ? -r.amountMinor : r.amountMinor,
               )}
-              onPress={() =>
-                Alert.alert(
-                  'Stop this repeat?',
-                  'Past transactions stay; no new ones will be created.',
-                  [
-                    {text: 'Keep', style: 'cancel'},
-                    {
-                      text: 'Stop repeat',
-                      style: 'destructive',
-                      onPress: async () => {
-                        await deleteRecurrence(
-                          getDb() as unknown as AnyDb,
-                          r.id,
-                        );
-                        await reload();
-                      },
-                    },
-                  ],
-                )
-              }
+              onPress={() => nav.navigate('RepeatEdit', {recurrenceId: r.id})}
             />
           </React.Fragment>
         ))}

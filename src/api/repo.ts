@@ -298,6 +298,36 @@ export async function runDueRecurrences(
   return created;
 }
 
+export type RecurrenceInput = {
+  type: 'expense' | 'income' | 'transfer';
+  amountMinor: number;
+  description: string | null;
+  categoryId: number | null;
+  accountId: number;
+  toAccountId: number | null;
+  every: number;
+  nextDate: string;
+};
+
+/** Create (id null) or update a repeat. Already-created transactions are not touched. */
+export async function saveRecurrence(
+  db: AnyDb,
+  id: number | null,
+  input: RecurrenceInput,
+): Promise<void> {
+  const row = {
+    ...input,
+    description: input.description?.trim() || null,
+    categoryId: input.type === 'transfer' ? null : input.categoryId,
+    toAccountId: input.type === 'transfer' ? input.toAccountId : null,
+  };
+  if (id) {
+    await db.update(recurrences).set(row).where(eq(recurrences.id, id));
+  } else {
+    await db.insert(recurrences).values(row);
+  }
+}
+
 export async function deleteRecurrence(db: AnyDb, id: number): Promise<void> {
   await db
     .update(transactions)

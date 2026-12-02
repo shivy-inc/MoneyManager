@@ -114,6 +114,7 @@ function MoreNav(): React.JSX.Element {
       />
       <MoreStack.Screen name="Backup" component={S.BackupScreen} />
       <MoreStack.Screen name="Repeats" component={S.RepeatsScreen} />
+      <MoreStack.Screen name="RepeatEdit" component={S.RepeatEditScreen} />
       <MoreStack.Screen name="Categories" component={S.CategoriesScreen} />
       <MoreStack.Screen name="CategorySubs" component={S.CategorySubsScreen} />
       <MoreStack.Screen
