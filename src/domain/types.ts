@@ -10,6 +10,9 @@ export interface TxLite {
   accountId: number;
   toAccountId: number | null;
   day: string; // YYYY-MM-DD
+  /** Set when typed in a sub currency (amountMinor is then the converted main amount). */
+  currency?: string | null;
+  foreignAmountMinor?: number | null;
 }
 export interface CatLite {
   id: number;

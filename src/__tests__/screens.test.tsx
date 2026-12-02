@@ -73,6 +73,8 @@ const tx = (
   day,
   recurrenceId: null,
   sourceUid: null,
+  currency: null,
+  foreignAmountMinor: null,
   createdAt: '',
   updatedAt: '',
 });
@@ -293,6 +295,47 @@ describe('screens render with data', () => {
     mockParams = {upi: {pa: 'new@ybl', pn: null, am: null, tn: null}};
     const fresh = await render(<S.TxEditScreen />);
     expect(fresh.text).toContain('Select category');
+  });
+
+  it('Currencies: main and sub currencies with rates', async () => {
+    const empty = (await render(<S.CurrenciesScreen />)).text;
+    expect(empty).toContain('Indian rupee');
+    expect(empty).toContain('No sub currencies');
+    useData.setState({
+      appSettings: {
+        ...useData.getState().appSettings,
+        subCurrencies: [
+          {code: 'USD', rate: 83.5},
+          {code: 'JPY', rate: 0.5695},
+        ],
+      },
+    });
+    const list = (await render(<S.CurrenciesScreen />)).text;
+    expect(list).toContain('US dollar');
+    expect(list).toContain('1 USD = ₹83.5');
+    expect(list).toContain('1 JPY = ₹0.5695');
+  });
+
+  it('TxEdit: entry typed in a sub currency edits in that currency', async () => {
+    useData.setState({
+      appSettings: {
+        ...useData.getState().appSettings,
+        subCurrencies: [{code: 'USD', rate: 90}],
+      },
+      transactions: [
+        {
+          ...useData.getState().transactions[1],
+          amountMinor: 83500,
+          currency: 'USD',
+          foreignAmountMinor: 1000,
+        },
+      ],
+    });
+    mockParams = {transactionId: useData.getState().transactions[0].id};
+    const {text} = await render(<S.TxEditScreen />);
+    // Keeps its own rate (83.5), not today's 90.
+    expect(text).toContain('≈ ₹835.00 · 1 USD = ₹83.5');
+    expect(text).toContain('$');
   });
 
   it('CategoryEdit: new and existing', async () => {

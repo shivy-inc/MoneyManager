@@ -38,6 +38,43 @@ const base = {
 };
 
 describe('repo', () => {
+  it('stores a sub-currency entry with its original amount, and clears it when re-saved in main', async () => {
+    const db = setup();
+    const acc = await saveAccount(db, null, {
+      name: 'Cash',
+      kind: 'cash',
+      openingMinor: 0,
+    });
+    const id = await insertTransaction(db, {
+      ...base,
+      type: 'transfer',
+      toAccountId: acc,
+      amountMinor: 83500,
+      foreign: {currency: 'USD', amountMinor: 1000},
+      accountId: acc,
+      day: '2026-08-10',
+    });
+    expect((await loadAll(db)).transactions[0]).toMatchObject({
+      id,
+      amountMinor: 83500,
+      currency: 'USD',
+      foreignAmountMinor: 1000,
+    });
+    await updateTransaction(db, id, {
+      ...base,
+      type: 'transfer',
+      toAccountId: acc,
+      amountMinor: 90000,
+      accountId: acc,
+      day: '2026-08-10',
+    });
+    expect((await loadAll(db)).transactions[0]).toMatchObject({
+      amountMinor: 90000,
+      currency: null,
+      foreignAmountMinor: null,
+    });
+  });
+
   it('inserts, updates, deletes and restores a transaction', async () => {
     const db = setup();
     const acc = await saveAccount(db, null, {

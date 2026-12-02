@@ -1,4 +1,18 @@
+import {currencyInfo} from './currency';
+
 const MINUS = '−';
+
+let mainCurrency = 'INR';
+/** Sets the app's main currency (used when formatMoney gets no `currency`). */
+export function setMainCurrency(code: string): void {
+  mainCurrency = code || 'INR';
+}
+export const getMainCurrency = (): string => mainCurrency;
+
+/** 1234567 → 1,234,567 */
+export function groupWestern(intPart: string): string {
+  return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
 
 /** Indian digit grouping: 1234567 → 12,34,567 */
 export function groupIndian(intPart: string): string {
@@ -17,19 +31,27 @@ export interface FormatOptions {
   symbol?: boolean;
   /** Drop ".00" for whole amounts. */
   trimZeros?: boolean;
+  /** Currency code; defaults to the main currency. */
+  currency?: string;
 }
 
-/** en-IN money formatting from integer paise: 12980000 → ₹1,29,800.00 */
+/**
+ * Money from integer hundredths (paise, cents…): 12980000 → ₹1,29,800.00.
+ * INR uses Indian grouping; other currencies group in thousands. Zero-decimal
+ * currencies (JPY…) round to whole units.
+ */
 export function formatMoney(minor: number, opts: FormatOptions = {}): string {
   const {signed = false, symbol = true, trimZeros = false} = opts;
-  const abs = Math.abs(Math.round(minor));
-  const rupees = Math.floor(abs / 100);
-  const paise = abs % 100;
-  let body = groupIndian(String(rupees));
-  if (!(trimZeros && paise === 0)) {
+  const info = currencyInfo(opts.currency ?? mainCurrency);
+  const whole = info.decimals === 0;
+  const abs = Math.abs(Math.round(whole ? minor / 100 : minor));
+  const units = whole ? abs : Math.floor(abs / 100);
+  const paise = whole ? 0 : abs % 100;
+  let body = (info.code === 'INR' ? groupIndian : groupWestern)(String(units));
+  if (!whole && !(trimZeros && paise === 0)) {
     body += `.${String(paise).padStart(2, '0')}`;
   }
-  const sym = symbol ? '₹' : '';
+  const sym = symbol ? info.symbol : '';
   if (minor < 0) {
     return `${MINUS}${sym}${body}`;
   }

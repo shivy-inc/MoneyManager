@@ -27,6 +27,10 @@ import {
   longDayLabel,
   minorToInput,
   evaluateAmount,
+  currencyInfo,
+  formatMoney,
+  formatRate,
+  toMain,
   suggestDescriptions,
   todayLocal,
 } from '~/domain';
@@ -70,9 +74,20 @@ export function TxEditScreen(): React.JSX.Element {
   const isEdit = !!existing;
 
   const [kind, setKind] = useState<Kind>(existing?.type ?? 'expense');
+  const main = appSettings.currency;
+  // Entries typed in a sub currency are edited in that currency.
+  const [currency, setCurrency] = useState(
+    existing?.currency && existing.foreignAmountMinor !== null
+      ? existing.currency
+      : main,
+  );
   const [amount, setAmount] = useState(
     existing
-      ? minorToInput(existing.amountMinor)
+      ? minorToInput(
+          existing.currency && existing.foreignAmountMinor !== null
+            ? existing.foreignAmountMinor
+            : existing.amountMinor,
+        )
       : upi?.am
       ? minorToInput(upi.am)
       : '',
@@ -209,10 +224,49 @@ export function TxEditScreen(): React.JSX.Element {
     return minor;
   };
 
+  /** Rate to main: the entry's own rate when editing in its currency, else the current one. */
+  const rate = ((): number | null => {
+    if (currency === main) {
+      return 1;
+    }
+    if (
+      existing?.currency === currency &&
+      existing.foreignAmountMinor &&
+      existing.foreignAmountMinor > 0
+    ) {
+      return existing.amountMinor / existing.foreignAmountMinor;
+    }
+    return (
+      appSettings.subCurrencies.find(s => s.code === currency)?.rate ?? null
+    );
+  })();
+  const typed = validAmount(amount);
+  const converted =
+    currency !== main && typed !== null && rate !== null
+      ? toMain(typed, rate)
+      : null;
+  // Pad shows the main currency plus sub currencies (and this entry's own, if since removed).
+  const padCurrencies = upi
+    ? [main]
+    : [
+        main,
+        ...appSettings.subCurrencies.map(s => s.code),
+        ...(currency !== main &&
+        !appSettings.subCurrencies.some(s => s.code === currency)
+          ? [currency]
+          : []),
+      ];
+
+  /** `minor` is what was typed, in `currency`; stored converted to the main currency. */
   const persist = (minor: number, account: number) =>
     saveTransaction(existing?.id ?? null, {
       type: kind,
-      amountMinor: minor,
+      amountMinor:
+        currency === main || rate === null ? minor : toMain(minor, rate),
+      foreign:
+        currency === main || rate === null
+          ? null
+          : {currency, amountMinor: minor},
       description,
       note,
       categoryId: kind === 'transfer' ? null : categoryId,
@@ -513,7 +567,14 @@ export function TxEditScreen(): React.JSX.Element {
         ) : null}
         <AmountField
           value={amount}
-          currency={appSettings.currency}
+          currency={currency}
+          converted={
+            converted !== null && rate !== null
+              ? `≈ ${formatMoney(converted)} · 1 ${currency} = ${currencyInfo(
+                  main,
+                ).symbol.trim()}${formatRate(rate)}`
+              : undefined
+          }
           active={padOpen}
           invalid={!!error && !validAmount(amount)}
           color={kind === 'income' ? t.colors.blue : undefined}
@@ -595,6 +656,9 @@ export function TxEditScreen(): React.JSX.Element {
       {padOpen ? (
         <AmountPad
           value={amount}
+          currencies={padCurrencies}
+          currency={currency}
+          onCurrency={setCurrency}
           onChange={v => {
             setAmount(v);
             setError(null);

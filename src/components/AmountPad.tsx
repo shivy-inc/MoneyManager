@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Icon} from './Icon';
 import {Text} from './Text';
@@ -11,6 +11,7 @@ import {
   hasOperator,
   pressKey,
 } from '~/domain';
+import {currencyInfo} from '~/domain/currency';
 
 type Cell = PadKey | 'ok' | null;
 const ROWS: Cell[][] = [
@@ -40,8 +41,15 @@ export function AmountPad({
   onChange,
   onDone,
   onClose,
+  currencies = [],
+  currency,
+  onCurrency,
 }: {
   title?: string;
+  /** Main currency first, then sub currencies; the row shows when there are 2+. */
+  currencies?: string[];
+  currency?: string;
+  onCurrency?: (code: string) => void;
   value: string;
   onChange: (v: string) => void;
   /** OK: called with the evaluated text (expression already resolved). */
@@ -119,8 +127,8 @@ export function AmountPad({
           <Text
             variant="bodyStrong"
             color={result < 0 ? 'redText' : 'tealText'}
-            accessibilityLabel={`Result ${formatMoney(result)}`}>
-            = {formatMoney(result)}
+            accessibilityLabel={`Result ${formatMoney(result, {currency})}`}>
+            = {formatMoney(result, {currency})}
           </Text>
         ) : null}
         <Pressable
@@ -136,6 +144,44 @@ export function AmountPad({
           />
         </Pressable>
       </View>
+      {currencies.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          alwaysBounceHorizontal={false}
+          contentContainerStyle={{gap: 8, paddingHorizontal: 12}}
+          style={{flexGrow: 0, paddingBottom: 10}}>
+          {currencies.map(code => {
+            const on = code === currency;
+            return (
+              <Pressable
+                key={code}
+                accessibilityRole="button"
+                accessibilityState={{selected: on}}
+                accessibilityLabel={currencyInfo(code).name}
+                onPress={() => onCurrency?.(code)}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  minHeight: 36,
+                  paddingHorizontal: 14,
+                  borderRadius: 18,
+                  borderWidth: on ? 1.5 : 1,
+                  borderColor: on ? t.colors.teal : t.colors.line,
+                  backgroundColor: on ? t.colors.tealSoft : t.colors.surface2,
+                }}>
+                <Text variant="bodyStrong" color={on ? 'tealText' : 'ink'}>
+                  {currencyInfo(code).symbol.trim()}
+                </Text>
+                <Text variant="footnote" color={on ? 'tealText' : 'ink2'}>
+                  {code}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      ) : null}
       {ROWS.map((row, r) => (
         <View key={r} style={styles.row}>
           {row.map((c, i) => cell(c, r * 4 + i))}

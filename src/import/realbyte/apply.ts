@@ -254,8 +254,8 @@ export async function applyBundle(
         continue;
       }
       await db.run(
-        `insert into transactions (type, amount_minor, description, note, category_id, account_id, to_account_id, occurred_at, day, source_uid)
-         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `insert into transactions (type, amount_minor, description, note, category_id, account_id, to_account_id, occurred_at, day, source_uid, currency, foreign_amount_minor)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           t.type,
           t.amountMinor,
@@ -267,6 +267,8 @@ export async function applyBundle(
           t.occurredAt,
           t.day,
           t.sourceUid,
+          t.currency ?? null,
+          t.foreignAmountMinor ?? null,
         ],
       );
       result.added.transactions++;

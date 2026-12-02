@@ -124,6 +124,17 @@ export function MoreScreen(): React.JSX.Element {
             onPress={() => nav.navigate('PaymentApps')}
           />,
           <ListRow
+            key="cur"
+            icon="dollar"
+            title="Currencies"
+            value={
+              appSettings.subCurrencies.length
+                ? `${appSettings.currency} + ${appSettings.subCurrencies.length}`
+                : appSettings.currency
+            }
+            onPress={() => nav.navigate('Currencies')}
+          />,
+          <ListRow
             key="th"
             icon="sun"
             title="Theme"

@@ -35,6 +35,10 @@ export function TxRow({
     : `${parent ? `${parent.name} › ` : ''}${cat?.name ?? '—'} · ${acc}`;
   // No +/- prefix: colour carries the direction (blue = received, red = spent).
   const amt = formatMoney(tx.amountMinor);
+  const original =
+    tx.currency && tx.foreignAmountMinor != null
+      ? formatMoney(tx.foreignAmountMinor, {currency: tx.currency})
+      : null;
   const amtColor =
     tx.type === 'income'
       ? t.colors.blue
@@ -44,7 +48,7 @@ export function TxRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${amt}`}
+      accessibilityLabel={`${title}, ${amt}${original ? ` (${original})` : ''}`}
       onPress={onPress}
       style={{
         minHeight: 56,
@@ -63,9 +67,16 @@ export function TxRow({
           {showDay ? `${tx.day} · ${meta}` : meta}
         </Text>
       </View>
-      <Text variant="amount" color={amtColor}>
-        {amt}
-      </Text>
+      <View style={{alignItems: 'flex-end'}}>
+        <Text variant="amount" color={amtColor}>
+          {amt}
+        </Text>
+        {original ? (
+          <Text variant="footnote" color="ink2">
+            {original}
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

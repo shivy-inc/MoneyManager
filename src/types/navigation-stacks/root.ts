@@ -24,6 +24,7 @@ export type MoreStackParams = {
   More: undefined;
   TransactionSettings: undefined;
   PaymentApps: undefined;
+  Currencies: undefined;
   Backup: undefined;
   Repeats: undefined;
   RepeatEdit: {recurrenceId?: number};

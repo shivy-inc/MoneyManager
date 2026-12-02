@@ -113,6 +113,8 @@ export interface MappedTransaction {
   toAccountUid: string | null;
   occurredAt: string;
   day: string;
+  currency?: string | null;
+  foreignAmountMinor?: number | null;
 }
 export interface MappedRecurrence {
   sourceUid: string | null;

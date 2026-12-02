@@ -125,6 +125,12 @@ export function parseJson(text: string): ParsedBackup {
           : accRef(t.toAccountId),
       occurredAt: String(t.occurredAt ?? `${String(t.day)}T12:00:00+00:00`),
       day: String(t.day),
+      ...(str(t.currency) && Number.isFinite(Number(t.foreignAmountMinor))
+        ? {
+            currency: str(t.currency),
+            foreignAmountMinor: Number(t.foreignAmountMinor),
+          }
+        : {}),
     })),
     recurrences: recurrences.map(r => ({
       sourceUid: str(r.sourceUid),

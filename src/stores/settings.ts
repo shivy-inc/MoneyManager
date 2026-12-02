@@ -1,4 +1,5 @@
 import {UPI_APPS, UpiApp, isUpiApp} from '~/utils/upi';
+import {SubCurrency, parseSubCurrencies} from '~/domain/currency';
 
 export interface AppSettings {
   currency: string;
@@ -12,6 +13,8 @@ export interface AppSettings {
   /** UPI apps shown when paying, in display order. */
   paymentApps: UpiApp[];
   defaultPaymentApp: UpiApp;
+  /** Extra currencies for entering amounts, with manual rates to the main currency. */
+  subCurrencies: SubCurrency[];
 }
 
 export function parseSettings(raw: Record<string, string>): AppSettings {
@@ -24,6 +27,7 @@ export function parseSettings(raw: Record<string, string>): AppSettings {
   const budget = raw.monthlyBudgetMinor ? Number(raw.monthlyBudgetMinor) : 0;
   return {
     currency: raw.currency || 'INR',
+    subCurrencies: parseSubCurrencies(raw.subCurrencies, raw.currency || 'INR'),
     monthStartDay: Math.min(28, Math.max(1, num('monthStartDay', 1))),
     weekStartDay: ((num('weekStartDay', 0) % 7) + 7) % 7,
     autocomplete: num('autocomplete', 1) !== 0,

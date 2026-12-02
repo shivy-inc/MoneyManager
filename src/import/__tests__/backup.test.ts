@@ -105,16 +105,33 @@ describe('CSV export', () => {
           occurredAt: '2026-01-02T10:00:00+05:30',
           day: '2026-01-02',
         },
+        {
+          sourceUid: null,
+          type: 'expense',
+          amountMinor: 83500,
+          description: 'Hotel',
+          note: null,
+          categoryUid: 'c',
+          accountUid: 'a',
+          toAccountUid: null,
+          occurredAt: '2026-01-03T10:00:00+05:30',
+          day: '2026-01-03',
+          currency: 'USD',
+          foreignAmountMinor: 1000,
+        },
       ],
       recurrences: [],
       settings: {},
     });
     const csv = exportCsv(await loadAll(db));
     expect(csv.split('\n')[0]).toBe(
-      'Date,Type,Category,Subcategory,Account,To account,Description,Note,Amount,Currency',
+      'Date,Type,Category,Subcategory,Account,To account,Description,Note,Amount,Currency,Original amount,Original currency',
     );
     expect(csv.split('\n')[1]).toBe(
-      '2026-01-02,expense,Food,,Cash,,"Tea, ""chai""",,123.45,INR',
+      '2026-01-02,expense,Food,,Cash,,"Tea, ""chai""",,123.45,INR,,',
+    );
+    expect(csv.split('\n')[2]).toBe(
+      '2026-01-03,expense,Food,,Cash,,Hotel,,835.00,INR,10.00,USD',
     );
   });
 });

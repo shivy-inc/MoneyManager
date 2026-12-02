@@ -24,6 +24,13 @@ export const journal = {
       tag: '0002_upi_payee_text',
       breakpoints: true,
     },
+    {
+      idx: 3,
+      version: '6',
+      when: 1796223567376,
+      tag: '0003_foreign_currency',
+      breakpoints: true,
+    },
   ],
 };
 
@@ -34,6 +41,8 @@ export const migrations: Record<string, string> = {
     "CREATE TABLE `upi_payees` (\n\t`upi_id` text PRIMARY KEY NOT NULL,\n\t`name` text,\n\t`category_id` integer,\n\t`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,\n\tFOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON UPDATE no action ON DELETE no action\n);\n",
   m0002:
     'ALTER TABLE `upi_payees` ADD `description` text;--> statement-breakpoint\nALTER TABLE `upi_payees` ADD `note` text;',
+  m0003:
+    'ALTER TABLE `transactions` ADD `currency` text;--> statement-breakpoint\nALTER TABLE `transactions` ADD `foreign_amount_minor` integer;',
 };
 
 export default {journal, migrations};

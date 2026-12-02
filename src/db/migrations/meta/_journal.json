@@ -22,6 +22,13 @@
       "when": 1796222974213,
       "tag": "0002_upi_payee_text",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796223567376,
+      "tag": "0003_foreign_currency",
+      "breakpoints": true
     }
   ]
 }

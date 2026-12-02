@@ -67,7 +67,11 @@ export const transactions = sqliteTable(
   {
     id: integer('id').primaryKey({autoIncrement: true}),
     type: text('type', {enum: TX_TYPES}).notNull(),
+    /** Always in the main currency (what totals, balances and stats add up). */
     amountMinor: integer('amount_minor').notNull(),
+    /** Set when entered in a sub currency: its code and the amount as typed. */
+    currency: text('currency'),
+    foreignAmountMinor: integer('foreign_amount_minor'),
     description: text('description'),
     note: text('note'),
     categoryId: integer('category_id').references(() => categories.id),
@@ -101,6 +105,7 @@ export const SETTING_KEYS = [
   'passcodeEnabled',
   'paymentApps',
   'defaultPaymentApp',
+  'subCurrencies',
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 

@@ -64,6 +64,8 @@ export interface TxInput {
   accountId: number;
   toAccountId: number | null;
   day: string;
+  /** Entered in a sub currency: its code and the typed amount (amountMinor is converted). */
+  foreign?: {currency: string; amountMinor: number} | null;
   /** Create a monthly repeat starting next period (new transactions only). */
   repeat?: {every: number; endDate: string | null} | null;
 }
@@ -79,6 +81,8 @@ function clean(input: TxInput) {
     accountId: input.accountId,
     toAccountId: isTransfer ? input.toAccountId : null,
     day: input.day,
+    currency: input.foreign?.currency ?? null,
+    foreignAmountMinor: input.foreign?.amountMinor ?? null,
   };
 }
 

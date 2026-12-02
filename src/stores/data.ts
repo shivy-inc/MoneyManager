@@ -20,7 +20,7 @@ import {
   Snapshot,
 } from '~/api/repo';
 import {getDb, openDb} from '~/db/client';
-import {todayLocal} from '~/domain';
+import {setMainCurrency, todayLocal} from '~/domain';
 import type {Transaction} from '~/db/schema';
 import {AppSettings, parseSettings} from './settings';
 
@@ -62,9 +62,11 @@ export const useData = create<DataState>((set, get) => {
   const db = (): AnyDb => getDb() as unknown as AnyDb;
   const reload = async () => {
     const snap = await loadAll(db());
+    const appSettings = parseSettings(snap.settings);
+    setMainCurrency(appSettings.currency);
     set(s => ({
       ...snap,
-      appSettings: parseSettings(snap.settings),
+      appSettings,
       version: s.version + 1,
     }));
   };

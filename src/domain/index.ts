@@ -6,3 +6,4 @@ export * from './balances';
 export * from './stats';
 export * from './search';
 export * from './calc';
+export * from './currency';

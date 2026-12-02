@@ -9,10 +9,13 @@ export function HeaderAddButton({
   label,
   screen,
   params,
+  onPress,
 }: {
   label: string;
-  screen: string;
+  screen?: string;
   params?: object;
+  /** Instead of navigating to `screen`. */
+  onPress?: () => void;
 }): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
@@ -20,7 +23,9 @@ export function HeaderAddButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => nav.navigate(screen, params)}
+      onPress={() =>
+        onPress ? onPress() : screen && nav.navigate(screen, params)
+      }
       style={{
         width: 44,
         height: 44,
