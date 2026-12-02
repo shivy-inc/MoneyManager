@@ -6,7 +6,7 @@ import {Divider, ListRow} from '~/components/ListRow';
 import {SectionHeader} from '~/components/SectionHeader';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {UPI_APPS, UPI_APP_NAMES, UPI_PAY_PREFIX, UpiApp} from '~/utils/upi';
 
 /** Which UPI apps are installed (needs the scheme in LSApplicationQueriesSchemes). */
@@ -29,7 +29,7 @@ function useInstalled(): Partial<Record<UpiApp, boolean>> {
 
 export function PaymentAppsScreen(): React.JSX.Element {
   const t = useTheme();
-  const {appSettings, setSetting} = useData();
+  const {appSettings, setSetting} = useDataPick('appSettings', 'setSetting');
   const {paymentApps, defaultPaymentApp} = appSettings;
   const installed = useInstalled();
 

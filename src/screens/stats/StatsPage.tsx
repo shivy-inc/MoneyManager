@@ -16,7 +16,7 @@ import {
   inRange,
   totals,
 } from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 function capLine(r: RollupRow): {
   text: string;
   color: string;
@@ -65,7 +65,11 @@ export function StatsPage({
 }): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
-  const {transactions, categories, appSettings} = useData();
+  const {transactions, categories, appSettings} = useDataPick(
+    'transactions',
+    'categories',
+    'appSettings',
+  );
 
   const monthTx = useMemo(
     () => transactions.filter(x => inRange(x.day, range)),

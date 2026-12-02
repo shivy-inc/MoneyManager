@@ -1,4 +1,5 @@
 import {create} from 'zustand';
+import {useShallow} from 'zustand/react/shallow';
 import {
   AnyDb,
   CategoryInput,
@@ -6,7 +7,9 @@ import {
   deleteCategory as repoDeleteCategory,
   deleteTransaction as repoDeleteTransaction,
   insertTransaction,
-  loadAll,
+  ALL_PARTS,
+  SnapshotPart,
+  loadParts,
   restoreTransaction,
   runDueRecurrences,
   saveAccount as repoSaveAccount,
@@ -21,17 +24,20 @@ import {
 } from '~/api/repo';
 import {getDb, openDb} from '~/db/client';
 import {setMainCurrency, todayLocal} from '~/domain';
-import type {Transaction} from '~/db/schema';
+import type {Account, Category, Transaction} from '~/db/schema';
 import {AppSettings, parseSettings} from './settings';
+import {pick, reuseRows, shallowEqual} from './reuse';
 
 interface DataState extends Snapshot {
   ready: boolean;
   error: string | null;
   appSettings: AppSettings;
-  /** Bump to make hooks re-run after writes outside the store. */
-  version: number;
+  /** Lookups shared by every row, rebuilt only when that table changes. */
+  categoryById: Map<number, Category>;
+  accountById: Map<number, Account>;
   init: () => Promise<void>;
-  reload: () => Promise<void>;
+  /** Re-read tables (all by default). Unchanged rows and arrays keep their identity. */
+  reload: (parts?: SnapshotPart[]) => Promise<void>;
   /** Create due recurring transactions (app start + foreground). */
   runRecurrences: () => Promise<number>;
   saveTransaction: (id: number | null, input: TxInput) => Promise<void>;
@@ -60,22 +66,62 @@ const empty: Snapshot = {
 
 export const useData = create<DataState>((set, get) => {
   const db = (): AnyDb => getDb() as unknown as AnyDb;
-  const reload = async () => {
-    const snap = await loadAll(db());
-    const appSettings = parseSettings(snap.settings);
-    setMainCurrency(appSettings.currency);
-    set(s => ({
-      ...snap,
-      appSettings,
-      version: s.version + 1,
-    }));
+  const reload = async (parts: SnapshotPart[] = ALL_PARTS) => {
+    const next = await loadParts(db(), parts);
+    const prev = get();
+    const patch: Partial<DataState> = {};
+    if (next.accounts) {
+      patch.accounts = reuseRows(prev.accounts, next.accounts, r => r.id);
+    }
+    if (next.categories) {
+      patch.categories = reuseRows(prev.categories, next.categories, r => r.id);
+    }
+    if (next.transactions) {
+      patch.transactions = reuseRows(
+        prev.transactions,
+        next.transactions,
+        r => r.id,
+      );
+    }
+    if (next.recurrences) {
+      patch.recurrences = reuseRows(
+        prev.recurrences,
+        next.recurrences,
+        r => r.id,
+      );
+    }
+    if (next.upiPayees) {
+      patch.upiPayees = reuseRows(prev.upiPayees, next.upiPayees, r => r.upiId);
+    }
+    if (next.settings && !shallowEqual(prev.settings, next.settings)) {
+      patch.settings = next.settings;
+      patch.appSettings = parseSettings(next.settings);
+      setMainCurrency(patch.appSettings.currency);
+    }
+    if (patch.accounts && patch.accounts !== prev.accounts) {
+      patch.accountById = new Map(patch.accounts.map(a => [a.id, a]));
+    }
+    if (patch.categories && patch.categories !== prev.categories) {
+      patch.categoryById = new Map(patch.categories.map(c => [c.id, c]));
+    }
+    // Only hand zustand the slices whose identity changed.
+    const changed = Object.fromEntries(
+      Object.entries(patch).filter(
+        ([k, v]) => v !== (prev as unknown as Record<string, unknown>)[k],
+      ),
+    );
+    if (Object.keys(changed).length > 0) {
+      set(changed);
+    }
   };
+  const TX: SnapshotPart[] = ['transactions', 'recurrences'];
   return {
     ...empty,
     ready: false,
     error: null,
     appSettings: parseSettings({}),
-    version: 0,
+    categoryById: new Map(),
+    accountById: new Map(),
     reload,
     init: async () => {
       try {
@@ -93,7 +139,7 @@ export const useData = create<DataState>((set, get) => {
       }
       const n = await runDueRecurrences(db(), todayLocal());
       if (n > 0) {
-        await reload();
+        await reload(TX);
       }
       return n;
     },
@@ -103,34 +149,34 @@ export const useData = create<DataState>((set, get) => {
       } else {
         await updateTransaction(db(), id, input);
       }
-      await reload();
+      await reload(TX);
     },
     deleteTransaction: async id => {
       const row = await repoDeleteTransaction(db(), id);
-      await reload();
+      await reload(TX);
       return row;
     },
     undoDelete: async row => {
       await restoreTransaction(db(), row);
-      await reload();
+      await reload(TX);
     },
     saveCategory: async (id, input) => {
       const out = await repoSaveCategory(db(), id, input);
-      await reload();
+      await reload(['categories']);
       return out;
     },
     deleteCategory: async (id, moveTo) => {
       await repoDeleteCategory(db(), id, moveTo);
-      await reload();
+      await reload(['categories', 'transactions', 'recurrences', 'upiPayees']);
     },
     saveAccount: async (id, v) => {
       const out = await repoSaveAccount(db(), id, v);
-      await reload();
+      await reload(['accounts']);
       return out;
     },
     setSetting: async (key, value) => {
       await repoSetSetting(db(), key, value);
-      await reload();
+      await reload(['settings']);
     },
     seedDefaults: async () => {
       await repoSeedDefaults(db());
@@ -142,7 +188,17 @@ export const useData = create<DataState>((set, get) => {
     },
     rememberUpiPayee: async (upiId, memory) => {
       await repoRememberUpiPayee(db(), upiId, memory);
-      await reload();
+      await reload(['upiPayees']);
     },
   };
 });
+
+/**
+ * Subscribe to a few fields: `const {accounts, saveAccount} = useDataPick('accounts', 'saveAccount')`.
+ * The component re-renders only when one of those fields changes, unlike a bare `useData()`.
+ */
+export function useDataPick<K extends keyof DataState>(
+  ...keys: K[]
+): Pick<DataState, K> {
+  return useData(useShallow(s => pick(s, keys)));
+}

@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
-import {useData} from './data';
-import {useUi} from './ui';
+import {useData, useDataPick} from './data';
+import {useUi, useUiPick} from './ui';
 import {
   CatLite,
   TrendBucket,
@@ -14,15 +14,9 @@ import {
   trendSeries,
 } from '~/domain';
 
-/** Category lookup helpers shared by screens. */
-export function useCategoryMap() {
-  const categories = useData(s => s.categories);
-  return useMemo(() => new Map(categories.map(c => [c.id, c])), [categories]);
-}
-export function useAccountMap() {
-  const accounts = useData(s => s.accounts);
-  return useMemo(() => new Map(accounts.map(a => [a.id, a])), [accounts]);
-}
+/** Id → row lookups, built once per reload in the store (not per row). */
+export const useCategoryMap = () => useData(s => s.categoryById);
+export const useAccountMap = () => useData(s => s.accountById);
 
 /** Transactions of the selected month (period honours month start day). */
 export function useMonthTransactions(monthOverride?: string): TxLite[] {
@@ -40,8 +34,8 @@ export function useMonthTotals() {
 
 export function useFilteredMonth(month?: string): TxLite[] {
   const list = useMonthTransactions(month);
-  const {accounts, categories} = useData();
-  const {search} = useUi();
+  const {accounts, categories} = useDataPick('accounts', 'categories');
+  const {search} = useUiPick('search');
   return useMemo(
     () =>
       filterTransactions(list, categories as CatLite[], accounts, {
@@ -58,7 +52,11 @@ export function useTrend(
   initialDay: string,
   initialMode: TrendMode,
 ) {
-  const {transactions, categories, appSettings} = useData();
+  const {transactions, categories, appSettings} = useDataPick(
+    'transactions',
+    'categories',
+    'appSettings',
+  );
   const [mode, setMode] = useState<TrendMode>(initialMode);
   const [day, setDay] = useState(initialDay); // a day inside the selected bucket
   const n = mode === 'year' ? 6 : 12;

@@ -1,4 +1,6 @@
 import {create} from 'zustand';
+import {useShallow} from 'zustand/react/shallow';
+import {pick} from './reuse';
 import {monthKey, todayLocal} from '~/domain';
 
 interface UiState {
@@ -27,3 +29,10 @@ export const useUi = create<UiState>(set => ({
   setSearchOpen: searchOpen =>
     set(s => ({searchOpen, search: searchOpen ? s.search : ''})),
 }));
+
+/** Subscribe to a few UI fields; see useDataPick. */
+export function useUiPick<K extends keyof UiState>(
+  ...keys: K[]
+): Pick<UiState, K> {
+  return useUi(useShallow(s => pick(s, keys)));
+}

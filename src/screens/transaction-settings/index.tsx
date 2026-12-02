@@ -8,7 +8,7 @@ import {TextField} from '~/components/TextField';
 import {Pressable} from 'react-native';
 import {useTheme} from '~/layout/ThemeProvider';
 import {minorToInput, parseAmount} from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 
 const DAYS = [
   'Sunday',
@@ -22,7 +22,7 @@ const DAYS = [
 
 export function TransactionSettingsScreen(): React.JSX.Element {
   const t = useTheme();
-  const {appSettings, setSetting} = useData();
+  const {appSettings, setSetting} = useDataPick('appSettings', 'setSetting');
   const [budget, setBudget] = useState(
     appSettings.monthlyBudgetMinor
       ? minorToInput(appSettings.monthlyBudgetMinor)

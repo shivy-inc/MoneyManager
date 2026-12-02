@@ -19,7 +19,7 @@ import {
   rangeLabel,
   topLevelId,
 } from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {useUi} from '~/stores/ui';
 import {useTrend} from '~/stores/hooks';
 
@@ -34,7 +34,7 @@ export function StatsCategoryScreen(): React.JSX.Element {
     day?: string;
   };
   const globalMonth = useUi(s => s.month);
-  const {transactions, categories} = useData();
+  const {transactions, categories} = useDataPick('transactions', 'categories');
   const cats = categories as CatLite[];
   const cat = cats.find(c => c.id === params.categoryId);
   const income = cat?.type === 'income';

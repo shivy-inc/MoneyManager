@@ -5,7 +5,7 @@ import {Button} from '~/components/Button';
 import {Icon} from '~/components/Icon';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {CategorySheet} from '~/components/Pickers';
 import type {Category} from '~/db/schema';
 
@@ -22,7 +22,11 @@ export function DeleteCategorySheets({
   onDeleted: () => void;
 }): React.JSX.Element {
   const t = useTheme();
-  const {categories, transactions, deleteCategory} = useData();
+  const {categories, transactions, deleteCategory} = useDataPick(
+    'categories',
+    'transactions',
+    'deleteCategory',
+  );
   const [moveTo, setMoveTo] = useState<number | null>(null);
   const [step, setStep] = useState<'move' | null>(null);
   // Start fresh each time the sheet opens.

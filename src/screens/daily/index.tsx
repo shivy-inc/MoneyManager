@@ -6,7 +6,7 @@ import {Screen} from '~/components/Screen';
 import {Segmented} from '~/components/Segmented';
 import {useNav} from '~/layout/useNav';
 import {todayLocal} from '~/domain';
-import {useUi} from '~/stores/ui';
+import {useUiPick} from '~/stores/ui';
 import {CalendarView} from './CalendarView';
 import {DailyHeader} from './DailyHeader';
 import {DailyList} from './DailyList';
@@ -14,7 +14,12 @@ import {SummaryCards} from './SummaryCards';
 
 export function DailyScreen(): React.JSX.Element {
   const nav = useNav();
-  const {month, setMonth, view, setView} = useUi();
+  const {month, setMonth, view, setView} = useUiPick(
+    'month',
+    'setMonth',
+    'view',
+    'setView',
+  );
   return (
     <Screen>
       <View

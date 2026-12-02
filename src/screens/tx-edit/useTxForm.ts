@@ -13,7 +13,7 @@ import {
   suggestDescriptions,
   todayLocal,
 } from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {UPI_APP_NAMES, UpiApp, UpiPayee, buildUpiLink} from '~/utils/upi';
 import {Sheet, TxFormPicks, nextStep, validateTx} from './logic';
 
@@ -37,7 +37,17 @@ export function useTxForm() {
     undoDelete,
     upiPayees,
     rememberUpiPayee,
-  } = useData();
+  } = useDataPick(
+    'transactions',
+    'categories',
+    'accounts',
+    'appSettings',
+    'saveTransaction',
+    'deleteTransaction',
+    'undoDelete',
+    'upiPayees',
+    'rememberUpiPayee',
+  );
   const existing = params.transactionId
     ? transactions.find(x => x.id === params.transactionId)
     : undefined;

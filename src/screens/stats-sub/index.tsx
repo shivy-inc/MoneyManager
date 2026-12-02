@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
+import type {TxLite} from '~/domain';
 import {ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {Card} from '~/components/Card';
@@ -18,19 +19,23 @@ import {
   inRange,
   rangeLabel,
 } from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {useTrend} from '~/stores/hooks';
 
 /** Stats 3: one subcategory — trend graph, then its transactions by day or grouped by description. */
 export function StatsSubScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
+  const openTx = React.useCallback(
+    (tx: TxLite) => nav.navigate('TxEdit', {transactionId: tx.id}),
+    [nav],
+  );
   const params = useRoute().params as {
     categoryId: number;
     mode?: TrendMode;
     day?: string;
   };
-  const {transactions, categories} = useData();
+  const {transactions, categories} = useDataPick('transactions', 'categories');
   const cat = categories.find(c => c.id === params.categoryId);
   const income = cat?.type === 'income';
   const color = cat?.color ?? t.colors.teal;
@@ -141,12 +146,7 @@ export function StatsSubScreen(): React.JSX.Element {
             <RowGroup>
               {g.items.map((x, i) => (
                 <View key={x.id}>
-                  <TxRow
-                    tx={x}
-                    onPress={() =>
-                      nav.navigate('TxEdit', {transactionId: x.id})
-                    }
-                  />
+                  <TxRow tx={x} onPress={openTx} />
                   {i < g.items.length - 1 ? (
                     <View
                       style={{

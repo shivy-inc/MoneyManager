@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import {Text} from './Text';
 import {formatMoney, dayLabel} from '~/domain';
 
-export function DayHeader({
+export const DayHeader = React.memo(function DayHeaderView({
   day,
   income,
   expense,
@@ -39,4 +39,4 @@ export function DayHeader({
       </View>
     </View>
   );
-}
+});

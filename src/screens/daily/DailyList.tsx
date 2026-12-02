@@ -14,10 +14,18 @@ type Item =
   | {kind: 'head'; group: DayGroup}
   | {kind: 'tx'; tx: TxLite; first: boolean; last: boolean};
 
+/** Stable keys (no index), so inserting a row doesn't remount the rows below. */
+const keyOf = (it: Item) =>
+  it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}`;
+
 /** One month's transactions, grouped by day. */
 function MonthList({month}: {month: string}): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
+  const openTx = React.useCallback(
+    (tx: TxLite) => nav.navigate('TxEdit', {transactionId: tx.id}),
+    [nav],
+  );
   const accountCount = useData(s => s.accounts.length);
   const seedDefaults = useData(s => s.seedDefaults);
   const monthTx = useMonthTransactions(month);
@@ -43,9 +51,7 @@ function MonthList({month}: {month: string}): React.JSX.Element {
     <FlatList
       alwaysBounceVertical={false}
       data={items}
-      keyExtractor={(it, i) =>
-        it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}-${i}`
-      }
+      keyExtractor={keyOf}
       contentContainerStyle={{paddingHorizontal: 16, paddingBottom: 96}}
       ListEmptyComponent={
         accountCount === 0 ? (
@@ -84,12 +90,7 @@ function MonthList({month}: {month: string}): React.JSX.Element {
               borderBottomRightRadius: item.last ? t.radii.card : 0,
               overflow: 'hidden',
             }}>
-            <TxRow
-              tx={item.tx}
-              onPress={() =>
-                nav.navigate('TxEdit', {transactionId: item.tx.id})
-              }
-            />
+            <TxRow tx={item.tx} onPress={openTx} />
             {!item.last ? (
               <View
                 style={{

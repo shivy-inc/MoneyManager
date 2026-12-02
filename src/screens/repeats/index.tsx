@@ -7,7 +7,7 @@ import {useTheme} from '~/layout/ThemeProvider';
 import {formatMoney} from '~/domain';
 import {HeaderAddButton} from '~/components/HeaderAddButton';
 import {useNav} from '~/layout/useNav';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 
 const NewRepeatButton = () => (
   <HeaderAddButton label="New repeat" screen="RepeatEdit" params={{}} />
@@ -19,7 +19,7 @@ export function RepeatsScreen(): React.JSX.Element {
   React.useLayoutEffect(() => {
     nav.setOptions({headerRight: NewRepeatButton});
   }, [nav]);
-  const {recurrences, categories} = useData();
+  const {recurrences, categories} = useDataPick('recurrences', 'categories');
   const cat = new Map(categories.map(c => [c.id, c.name]));
   if (recurrences.length === 0) {
     return (

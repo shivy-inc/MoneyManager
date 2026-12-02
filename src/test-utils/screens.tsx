@@ -126,7 +126,12 @@ export async function render(el: React.ReactElement) {
 export function resetScreens(): void {
   setParams({});
   txId = 0;
-  useData.setState(fixture());
+  const data = fixture();
+  useData.setState({
+    ...data,
+    categoryById: new Map(data.categories.map(c => [c.id, c])),
+    accountById: new Map(data.accounts.map(a => [a.id, a])),
+  });
   useUi.setState({
     month: '2026-08',
     view: 'list',

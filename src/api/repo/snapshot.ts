@@ -19,30 +19,48 @@ export interface Snapshot {
   upiPayees: schema.UpiPayeeRow[];
 }
 
-export async function loadAll(db: AnyDb): Promise<Snapshot> {
-  const [a, c, t, r, s, u] = await Promise.all([
-    db.select().from(accounts).orderBy(accounts.sort, accounts.id),
-    db.select().from(categories).orderBy(categories.sort, categories.id),
-    db
-      .select()
-      .from(transactions)
-      .orderBy(
-        sql`${transactions.day} desc`,
-        sql`${transactions.occurredAt} desc`,
-        sql`${transactions.id} desc`,
+export type SnapshotPart = keyof Snapshot;
+export const ALL_PARTS: SnapshotPart[] = [
+  'accounts',
+  'categories',
+  'transactions',
+  'recurrences',
+  'settings',
+  'upiPayees',
+];
+
+/** Read only the given tables (a write usually touches one or two). */
+export async function loadParts(
+  db: AnyDb,
+  parts: SnapshotPart[],
+): Promise<Partial<Snapshot>> {
+  const read: {[K in SnapshotPart]: () => Promise<Snapshot[K]>} = {
+    accounts: () =>
+      db.select().from(accounts).orderBy(accounts.sort, accounts.id),
+    categories: () =>
+      db.select().from(categories).orderBy(categories.sort, categories.id),
+    transactions: () =>
+      db
+        .select()
+        .from(transactions)
+        .orderBy(
+          sql`${transactions.day} desc`,
+          sql`${transactions.occurredAt} desc`,
+          sql`${transactions.id} desc`,
+        ),
+    recurrences: () => db.select().from(recurrences).orderBy(recurrences.id),
+    settings: async () =>
+      Object.fromEntries(
+        (await db.select().from(settings)).map(x => [x.key, x.value]),
       ),
-    db.select().from(recurrences).orderBy(recurrences.id),
-    db.select().from(settings),
-    db.select().from(upiPayees).orderBy(upiPayees.upiId),
-  ]);
-  return {
-    accounts: a,
-    categories: c,
-    transactions: t,
-    recurrences: r,
-    settings: Object.fromEntries(s.map(x => [x.key, x.value])),
-    upiPayees: u,
+    upiPayees: () => db.select().from(upiPayees).orderBy(upiPayees.upiId),
   };
+  const values = await Promise.all(parts.map(p => read[p]()));
+  return Object.fromEntries(parts.map((p, i) => [p, values[i]]));
+}
+
+export async function loadAll(db: AnyDb): Promise<Snapshot> {
+  return (await loadParts(db, ALL_PARTS)) as Snapshot;
 }
 
 /** Wipe all user data (Reset all data). */

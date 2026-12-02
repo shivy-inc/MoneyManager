@@ -16,7 +16,7 @@ import {
   listBackups,
   restoreBackup,
 } from '~/api/backups';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 
 const kb = (n: number) => `${Math.max(1, Math.round(n / 1024))} KB`;
 const when = (d: Date) =>
@@ -32,7 +32,7 @@ export function BackupScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
   const toast = useToast();
-  const {transactions, reload} = useData();
+  const {transactions, reload} = useDataPick('transactions', 'reload');
   const [backups, setBackups] = useState<DeviceBackup[]>([]);
   const [busy, setBusy] = useState(false);
 

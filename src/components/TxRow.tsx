@@ -7,13 +7,14 @@ import {formatMoney} from '~/domain';
 import {useAccountMap, useCategoryMap} from '~/stores/hooks';
 import type {TxLite} from '~/domain';
 
-export function TxRow({
+/** One transaction line. Memoised: lists pass a stable `onPress(tx)`. */
+export const TxRow = React.memo(function TxRowView({
   tx,
   onPress,
   showDay,
 }: {
   tx: TxLite;
-  onPress?: () => void;
+  onPress?: (tx: TxLite) => void;
   showDay?: boolean;
 }): React.JSX.Element {
   const t = useTheme();
@@ -49,7 +50,7 @@ export function TxRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${amt}${original ? ` (${original})` : ''}`}
-      onPress={onPress}
+      onPress={onPress ? () => onPress(tx) : undefined}
       style={{
         minHeight: 56,
         flexDirection: 'row',
@@ -79,4 +80,4 @@ export function TxRow({
       </View>
     </Pressable>
   );
-}
+});

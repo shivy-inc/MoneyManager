@@ -10,7 +10,7 @@ import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
 import {formatMoney} from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {UPI_APP_NAMES} from '~/utils/upi';
 import {
   authenticate,
@@ -25,7 +25,7 @@ import {ReminderSheet} from './ReminderSheet';
 export function MoreScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
-  const {appSettings, setSetting} = useData();
+  const {appSettings, setSetting} = useDataPick('appSettings', 'setSetting');
   const [themeOpen, setThemeOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
 

@@ -13,14 +13,26 @@ import {
   filterTransactions,
   groupByDay,
 } from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 
 type Item = {kind: 'head'; group: DayGroup} | {kind: 'tx'; tx: TxLite};
+
+/** Stable keys (no index), so inserting a row doesn't remount the rows below. */
+const keyOf = (it: Item) =>
+  it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}`;
 
 export function AllTransactionsScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
-  const {transactions, categories, accounts} = useData();
+  const openTx = React.useCallback(
+    (tx: TxLite) => nav.navigate('TxEdit', {transactionId: tx.id}),
+    [nav],
+  );
+  const {transactions, categories, accounts} = useDataPick(
+    'transactions',
+    'categories',
+    'accounts',
+  );
   const [ids, setIds] = useState<number[]>([]);
   const tops = useMemo(() => categories.filter(c => !c.parentId), [categories]);
   const items = useMemo<Item[]>(() => {
@@ -69,9 +81,7 @@ export function AllTransactionsScreen(): React.JSX.Element {
       <FlatList
         alwaysBounceVertical={false}
         data={items}
-        keyExtractor={(it, i) =>
-          it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}-${i}`
-        }
+        keyExtractor={keyOf}
         initialNumToRender={30}
         windowSize={9}
         ListEmptyComponent={
@@ -89,12 +99,7 @@ export function AllTransactionsScreen(): React.JSX.Element {
             />
           ) : (
             <View style={{backgroundColor: t.colors.surface}}>
-              <TxRow
-                tx={item.tx}
-                onPress={() =>
-                  nav.navigate('TxEdit', {transactionId: item.tx.id})
-                }
-              />
+              <TxRow tx={item.tx} onPress={openTx} />
             </View>
           )
         }

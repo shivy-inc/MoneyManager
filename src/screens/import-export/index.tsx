@@ -19,12 +19,16 @@ import {
   snapshotJson,
 } from '~/api/importer';
 import type {ImportPreview} from '~/import/realbyte';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 
 export function ImportExportScreen(): React.JSX.Element {
   const t = useTheme();
   const toast = useToast();
-  const {transactions, reload, resetAll} = useData();
+  const {transactions, reload, resetAll} = useDataPick(
+    'transactions',
+    'reload',
+    'resetAll',
+  );
   const [parsed, setParsed] = useState<ParsedImport | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [busy, setBusy] = useState(false);

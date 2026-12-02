@@ -22,7 +22,7 @@ import {
 } from '~/domain';
 import {getDb} from '~/db/client';
 import {AnyDb, deleteRecurrence, saveRecurrence} from '~/api/repo';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {AccountSheet, CategorySheet, DateSheet} from '~/components/Pickers';
 
 /** Create or edit a repeat (recurrence). Changes apply to future occurrences only. */
@@ -31,7 +31,13 @@ export function RepeatEditScreen(): React.JSX.Element {
   const nav = useNav();
   const insets = useSafeAreaInsets();
   const {recurrenceId} = (useRoute().params ?? {}) as {recurrenceId?: number};
-  const {recurrences, categories, accounts, appSettings, reload} = useData();
+  const {recurrences, categories, accounts, appSettings, reload} = useDataPick(
+    'recurrences',
+    'categories',
+    'accounts',
+    'appSettings',
+    'reload',
+  );
   const existing = recurrences.find(r => r.id === recurrenceId);
   const active = accounts.filter(a => !a.archived);
 

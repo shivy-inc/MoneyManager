@@ -4,12 +4,17 @@ import {Icon} from '~/components/Icon';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useFilteredMonth} from '~/stores/hooks';
-import {useUi} from '~/stores/ui';
+import {useUiPick} from '~/stores/ui';
 
 export function DailyHeader(): React.JSX.Element {
   const t = useTheme();
   const filtered = useFilteredMonth();
-  const {search, searchOpen, setSearch, setSearchOpen} = useUi();
+  const {search, searchOpen, setSearch, setSearchOpen} = useUiPick(
+    'search',
+    'searchOpen',
+    'setSearch',
+    'setSearchOpen',
+  );
   return (
     <View style={{gap: 12, paddingBottom: 4, paddingHorizontal: 16}}>
       {searchOpen ? (

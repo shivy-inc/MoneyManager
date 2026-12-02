@@ -10,7 +10,7 @@ import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
 import {CURRENCIES, SubCurrency, currencyInfo, formatRate} from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {CurrencyRow} from './CurrencyRow';
 import {RateSheet} from './RateSheet';
 
@@ -25,7 +25,7 @@ const AddSubButton = () => (
 export function CurrenciesScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
-  const {appSettings, setSetting} = useData();
+  const {appSettings, setSetting} = useDataPick('appSettings', 'setSetting');
   const main = appSettings.currency;
   const subs = appSettings.subCurrencies;
 

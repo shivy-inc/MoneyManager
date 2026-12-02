@@ -8,13 +8,13 @@ import {SectionHeader} from '~/components/SectionHeader';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {accountBalances, formatMoney} from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {ACCOUNT_GROUPS} from '~/constants/accountGroups';
 import {AccountEditSheet} from './AccountEditSheet';
 
 export function AccountsScreen(): React.JSX.Element {
   const t = useTheme();
-  const {accounts, transactions} = useData();
+  const {accounts, transactions} = useDataPick('accounts', 'transactions');
   const [editing, setEditing] = useState<{id: number | null} | null>(null);
   const [editMode, setEditMode] = useState(false);
   const openEdit = (id: number | null) => setEditing({id});

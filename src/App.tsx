@@ -6,11 +6,16 @@ import {ToastProvider} from '~/components/Toast';
 import {LockGate} from '~/layout/LockGate';
 import {RootNavigator} from '~/layout/RootNavigator';
 import {ThemeProvider, useThemeContext} from '~/layout/ThemeProvider';
-import {useData} from '~/stores/data';
+import {useData, useDataPick} from '~/stores/data';
 
 function Boot(): React.JSX.Element {
   const {theme, setPreference} = useThemeContext();
-  const {ready, error, init, runRecurrences} = useData();
+  const {ready, error, init, runRecurrences} = useDataPick(
+    'ready',
+    'error',
+    'init',
+    'runRecurrences',
+  );
   const pref = useData(s => s.appSettings.theme);
 
   useEffect(() => {

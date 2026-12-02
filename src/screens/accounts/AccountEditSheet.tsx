@@ -6,7 +6,7 @@ import {TextField} from '~/components/TextField';
 import {minorToInput, parseAmount} from '~/domain';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {getDb} from '~/db/client';
 import {
   AnyDb,
@@ -25,7 +25,11 @@ export function AccountEditSheet({
   onClose: () => void;
 }): React.JSX.Element {
   const t = useTheme();
-  const {accounts, saveAccount, reload} = useData();
+  const {accounts, saveAccount, reload} = useDataPick(
+    'accounts',
+    'saveAccount',
+    'reload',
+  );
   const [name, setName] = useState('');
   const [kind, setKind] = useState<
     'cash' | 'bank' | 'card' | 'savings' | 'other'

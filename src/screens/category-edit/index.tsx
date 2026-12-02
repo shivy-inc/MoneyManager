@@ -14,7 +14,7 @@ import {
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
 import {minorToInput, parseAmount} from '~/domain';
-import {useData} from '~/stores/data';
+import {useDataPick} from '~/stores/data';
 import {CategorySheet} from '~/components/Pickers';
 import {DeleteCategorySheets} from './DeleteCategorySheets';
 export function CategoryEditScreen(): React.JSX.Element {
@@ -24,7 +24,7 @@ export function CategoryEditScreen(): React.JSX.Element {
     categoryId?: number;
     parentId?: number;
   };
-  const {categories, saveCategory} = useData();
+  const {categories, saveCategory} = useDataPick('categories', 'saveCategory');
   const existing = params.categoryId
     ? categories.find(c => c.id === params.categoryId)
     : undefined;

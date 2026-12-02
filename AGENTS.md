@@ -94,6 +94,19 @@ big test file.
 topic file exported from `domain/index.ts`) plus a test in
 `src/domain/__tests__/<topic>.test.ts`.
 
+## Performance rules
+
+- Read stores with `useDataPick('accounts', 'saveAccount')` / `useUiPick(...)`,
+  never a bare `useData()` (that re-renders on every store change). A single
+  field can use `useData(s => s.field)`.
+- After a write, reload only the tables it touched: `reload(['accounts'])`.
+  `reload` keeps unchanged rows and arrays as the same objects, so memoised
+  rows and `useMemo`s skip work. Don't copy or reshape store arrays in place.
+- Look rows up with `useCategoryMap()` / `useAccountMap()` (built once per
+  reload), not `categories.find(...)` inside list rows.
+- `TxRow` and `DayHeader` are memoised: pass a stable `onPress(tx)` from
+  `useCallback`, not an inline closure. List keys must not include the index.
+
 ## UI conventions
 
 - Use the theme: `const t = useTheme()` → `t.colors.*`, `t.radii.*`. No hex
