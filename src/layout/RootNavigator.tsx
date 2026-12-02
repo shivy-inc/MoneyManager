@@ -112,7 +112,11 @@ function MoreNav(): React.JSX.Element {
         component={S.TransactionSettingsScreen}
         options={{title: 'Transaction settings'}}
       />
-      <MoreStack.Screen name="Backup" component={S.BackupScreen} />
+      <MoreStack.Screen
+        name="Backup"
+        component={S.BackupScreen}
+        options={{title: 'Backup & restore'}}
+      />
       <MoreStack.Screen name="Repeats" component={S.RepeatsScreen} />
       <MoreStack.Screen name="RepeatEdit" component={S.RepeatEditScreen} />
       <MoreStack.Screen name="Categories" component={S.CategoriesScreen} />

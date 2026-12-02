@@ -222,15 +222,19 @@ describe('screens render with data', () => {
       'Import & export',
       'Transaction settings',
       'Passcode',
+      'Backup & restore',
     ]) {
       expect(more).toContain(row);
     }
-    expect(more).not.toContain('Backup');
     expect((await render(<S.TransactionSettingsScreen />)).text).toContain(
       'Month starts on day',
     );
-    expect((await render(<S.BackupScreen />)).text).toContain('Reset all data');
+    const bk = (await render(<S.BackupScreen />)).text;
+    expect(bk).toContain('Back up now');
+    expect(bk).toContain('Email a backup');
+    expect(bk).toContain('On this device');
     const ie = (await render(<S.ImportExportScreen />)).text;
+    expect(ie).toContain('Reset all data');
     expect(ie).toContain('JSON backup');
     expect(ie).toContain('Choose a file');
   });

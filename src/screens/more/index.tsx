@@ -149,6 +149,12 @@ export function MoreScreen(): React.JSX.Element {
         ])}
         {group('Data', [
           <ListRow
+            key="bk"
+            icon="cloud"
+            title="Backup & restore"
+            onPress={() => nav.navigate('Backup')}
+          />,
+          <ListRow
             key="ie"
             icon="up"
             title="Import & export"
