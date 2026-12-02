@@ -22,8 +22,14 @@ import {
   sqlExecutor,
 } from '../../../scripts/nodeAdapters';
 
-const SOURCE = path.join(os.homedir(), 'Downloads/money-manager/money.sqlite');
-const realData = fs.existsSync(SOURCE) ? describe : describe.skip;
+const SOURCE =
+  process.env.MM_REALBYTE_SOURCE ??
+  path.join(os.homedir(), 'Downloads/money-manager/money.sqlite');
+// describe.skip still runs the body, so skip without calling it when missing.
+const realData = fs.existsSync(SOURCE)
+  ? describe
+  : // eslint-disable-next-line jest/no-disabled-tests
+    (name: string, _body: () => void) => describe.skip(name, () => {});
 
 function fresh() {
   const raw = newAppDb(':memory:');
@@ -140,6 +146,9 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
   const src = openSourceCopy(SOURCE);
   afterAll(() => src.close());
   const {bundle} = loadRealbyte(src.db);
+  // counts come from the source so the suite works on any Realbyte backup
+  const TX = bundle.transactions.length;
+  const CATS = bundle.categories.length;
 
   it('export → parse → replace into an empty DB reproduces everything', async () => {
     const a = fresh();
@@ -153,8 +162,8 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
     const r = await applyBundle(b.exec, parsed.bundle!);
     expect(r.added).toEqual({
       accounts: 3,
-      categories: 108,
-      transactions: 3521,
+      categories: CATS,
+      transactions: TX,
       recurrences: 5,
     });
     const snap2 = await loadAll(b.db);
@@ -183,7 +192,7 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
     const preview = await previewBundle(a.exec, parsed.bundle!);
     expect(preview).toMatchObject({
       newTransactions: 0,
-      duplicateTransactions: 3521,
+      duplicateTransactions: TX,
     });
     const r = await applyBundle(a.exec, parsed.bundle!);
     expect(r.added).toEqual({
@@ -208,7 +217,7 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
     const b = fresh();
     await applyBundle(b.exec, parseJson(JSON.stringify(stripped)).bundle!);
     const preview = await previewBundle(b.exec, bundle);
-    expect(preview.duplicateTransactions).toBe(3521);
+    expect(preview.duplicateTransactions).toBe(TX);
     const r = await applyBundle(b.exec, bundle);
     expect(r.added.transactions).toBe(0);
     expect(r.added.categories).toBe(0);
@@ -221,7 +230,7 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
     await resetAll(a.db);
     expect((await loadAll(a.db)).transactions).toHaveLength(0);
     const r = await applyBundle(a.exec, bundle);
-    expect(r.added.transactions).toBe(3521);
+    expect(r.added.transactions).toBe(TX);
   });
 });
 

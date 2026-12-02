@@ -14,7 +14,11 @@ import {applyBundle, hasErrors, loadRealbyte} from '..';
 import {coreDataToIst, istParts, toMinor} from '../map';
 
 const SOURCE = path.join(os.homedir(), 'Downloads/money-manager/money.sqlite');
-const realData = fs.existsSync(SOURCE) ? describe : describe.skip;
+// describe.skip still runs the body, so skip without calling it when missing.
+const realData = fs.existsSync(SOURCE)
+  ? describe
+  : // eslint-disable-next-line jest/no-disabled-tests
+    (name: string, _body: () => void) => describe.skip(name, () => {});
 
 describe('realbyte mapping helpers', () => {
   it('converts Core Data seconds to Asia/Kolkata local time', () => {
