@@ -186,6 +186,30 @@ export function monthlyTrend(
   return out;
 }
 
+/** 12-month trend for exactly one category id (no roll-up), e.g. a subcategory. */
+export function monthlyTrendExact(
+  txs: TxLite[],
+  categoryId: number,
+  endKey: string,
+  n = 12,
+  monthStartDay = 1,
+): {month: string; totalMinor: number}[] {
+  const out = Array.from({length: n}, (_, i) => ({
+    month: shiftMonth(endKey, -(n - 1 - i)),
+    totalMinor: 0,
+  }));
+  for (const t of txs) {
+    if (t.type === 'transfer' || t.categoryId !== categoryId) {
+      continue;
+    }
+    const slot = out.find(o => inPeriod(t.day, o.month, monthStartDay));
+    if (slot) {
+      slot.totalMinor += t.amountMinor;
+    }
+  }
+  return out;
+}
+
 export interface DayGroup {
   day: string;
   income: number;

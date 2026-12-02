@@ -17,6 +17,7 @@ import {
   inMonth,
   monthLabel,
   monthlyTrend,
+  monthlyTrendExact,
   topLevelId,
 } from '~/domain';
 import {useData} from '~/stores/data';
@@ -120,14 +121,32 @@ export function StatsCategoryScreen(): React.JSX.Element {
               <View
                 key={c.categoryId}
                 style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
                   padding: 14,
+                  gap: 8,
                   borderTopWidth: i ? 1 : 0,
                   borderTopColor: t.colors.line2,
                 }}>
-                <Text variant="body">{c.name}</Text>
-                <Text variant="amount">{formatMoney(c.totalMinor)}</Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <Text variant="body">{c.name}</Text>
+                  <Text variant="amount">{formatMoney(c.totalMinor)}</Text>
+                </View>
+                <TrendLine
+                  data={monthlyTrendExact(
+                    transactions,
+                    c.categoryId,
+                    maxMonth(month, globalMonth),
+                    12,
+                    msd,
+                  )}
+                  selected={month}
+                  onSelect={setMonth}
+                  color={color}
+                  height={80}
+                />
               </View>
             ))}
           </Card>
