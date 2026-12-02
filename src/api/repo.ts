@@ -1,4 +1,4 @@
-import {and, eq, inArray, sql} from 'drizzle-orm';
+import {and, eq, inArray, or, sql} from 'drizzle-orm';
 import type {BaseSQLiteDatabase} from 'drizzle-orm/sqlite-core';
 import * as schema from '~/db/schema';
 import {addMonths, dueOccurrences} from '~/domain';
@@ -354,6 +354,38 @@ export async function saveAccount(
   }
   await db.update(accounts).set(v).where(eq(accounts.id, id));
   return id;
+}
+
+/** How many transactions (either side of a transfer) and repeats use an account. */
+export async function countAccountUsage(
+  db: AnyDb,
+  id: number,
+): Promise<{transactions: number; repeats: number}> {
+  const tx = await db
+    .select({n: sql<number>`count(*)`})
+    .from(transactions)
+    .where(
+      or(eq(transactions.accountId, id), eq(transactions.toAccountId, id)),
+    );
+  const rec = await db
+    .select({n: sql<number>`count(*)`})
+    .from(recurrences)
+    .where(or(eq(recurrences.accountId, id), eq(recurrences.toAccountId, id)));
+  return {transactions: Number(tx[0]?.n ?? 0), repeats: Number(rec[0]?.n ?? 0)};
+}
+
+/** Delete an unused account. Refuses if any transaction or repeat references it. */
+export async function deleteAccount(db: AnyDb, id: number): Promise<void> {
+  const used = await countAccountUsage(db, id);
+  if (used.transactions || used.repeats) {
+    throw new Error('Account is in use; archive it instead');
+  }
+  await db.delete(accounts).where(eq(accounts.id, id));
+}
+
+/** Hide an account from lists, pickers and the balance; its history is kept. */
+export async function archiveAccount(db: AnyDb, id: number): Promise<void> {
+  await db.update(accounts).set({archived: true}).where(eq(accounts.id, id));
 }
 
 /** Wipe all user data (Reset all data). */

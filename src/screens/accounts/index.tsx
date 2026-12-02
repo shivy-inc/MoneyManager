@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {Pressable, View} from 'react-native';
+import {Alert, Pressable, View} from 'react-native';
 import {BottomSheet} from '~/components/BottomSheet';
 import {Button} from '~/components/Button';
 import {TextField} from '~/components/TextField';
@@ -13,6 +13,13 @@ import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {accountBalances, formatMoney} from '~/domain';
 import {useData} from '~/stores/data';
+import {getDb} from '~/db/client';
+import {
+  AnyDb,
+  archiveAccount,
+  countAccountUsage,
+  deleteAccount,
+} from '~/api/repo';
 
 const GROUPS: {kind: string[]; title: string; icon: string}[] = [
   {kind: ['cash'], title: 'Cash', icon: 'wallet'},
@@ -23,7 +30,7 @@ const GROUPS: {kind: string[]; title: string; icon: string}[] = [
 
 export function AccountsScreen(): React.JSX.Element {
   const t = useTheme();
-  const {accounts, transactions, saveAccount} = useData();
+  const {accounts, transactions, saveAccount, reload} = useData();
   const [editing, setEditing] = useState<{id: number | null} | null>(null);
   const [name, setName] = useState('');
   const [kind, setKind] = useState<
@@ -52,6 +59,57 @@ export function AccountsScreen(): React.JSX.Element {
       openingMinor: signed,
     });
     setEditing(null);
+  };
+  const removeAccount = async () => {
+    const id = editing?.id;
+    if (!id) {
+      return;
+    }
+    const db = getDb() as unknown as AnyDb;
+    const used = await countAccountUsage(db, id);
+    if (used.transactions === 0 && used.repeats === 0) {
+      Alert.alert(`Delete ${name}?`, 'This account has no transactions.', [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            await deleteAccount(db, id);
+            await reload();
+            setEditing(null);
+          },
+        },
+      ]);
+      return;
+    }
+    const parts = [
+      used.transactions
+        ? `${used.transactions} transaction${
+            used.transactions === 1 ? '' : 's'
+          }`
+        : '',
+      used.repeats
+        ? `${used.repeats} repeat${used.repeats === 1 ? '' : 's'}`
+        : '',
+    ].filter(Boolean);
+    Alert.alert(
+      `Archive ${name}?`,
+      `This account has ${parts.join(
+        ' and ',
+      )}, so it can't be deleted. Archiving hides it from Accounts, pickers and the balance. Its transactions stay in your history.`,
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Archive',
+          style: 'destructive',
+          onPress: async () => {
+            await archiveAccount(db, id);
+            await reload();
+            setEditing(null);
+          },
+        },
+      ],
+    );
   };
   const balances = useMemo(
     () => accountBalances(accounts, transactions),
@@ -245,7 +303,17 @@ export function AccountsScreen(): React.JSX.Element {
               {err}
             </Text>
           ) : null}
-          <Button label="Save" onPress={saveEdit} />
+          <View style={{flexDirection: 'row', gap: 10}}>
+            {editing?.id ? (
+              <Button
+                label="Delete"
+                kind="secondary"
+                onPress={removeAccount}
+                style={{flex: 1}}
+              />
+            ) : null}
+            <Button label="Save" onPress={saveEdit} style={{flex: 1}} />
+          </View>
         </View>
       </BottomSheet>
     </Screen>
