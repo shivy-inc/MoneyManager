@@ -133,8 +133,8 @@ function MoreNav(): React.JSX.Element {
 function TabNav(): React.JSX.Element {
   const t = useTheme();
   // Compact bar: icon and label sizes are unchanged; only the padding around them shrinks.
-  // The home-indicator inset is kept (minus 14pt) so the bar never sits under it.
-  const bottom = Math.max(useSafeAreaInsets().bottom - 14, 0);
+  // The home-indicator inset is kept (minus 10pt) so the bar never sits under it.
+  const bottom = Math.max(useSafeAreaInsets().bottom - 10, 0);
   return (
     <Tabs.Navigator
       screenOptions={{
@@ -145,8 +145,8 @@ function TabNav(): React.JSX.Element {
         tabBarStyle: {
           backgroundColor: t.colors.surface,
           borderTopColor: t.colors.line,
-          height: 42 + bottom,
-          paddingTop: 2,
+          height: 48 + bottom,
+          paddingTop: 4,
           paddingBottom: bottom,
         },
         tabBarItemStyle: {paddingVertical: 0},
