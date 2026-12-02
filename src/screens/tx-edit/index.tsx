@@ -2,7 +2,6 @@ import React, {useMemo, useState} from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -29,8 +28,6 @@ import {
   todayLocal,
 } from '~/domain';
 import {useData} from '~/stores/data';
-import {useScan} from '~/stores/scan';
-import {UPI_SCHEMES, UpiApp, buildUpiLink, isUpiId} from '~/utils/upi';
 import {AccountSheet, CategorySheet, DateSheet} from './pickers';
 
 type Kind = 'expense' | 'income' | 'transfer';
@@ -83,59 +80,6 @@ export function TxEditScreen(): React.JSX.Element {
     null,
   );
   const [error, setError] = useState<string | null>(null);
-  const [upiId, setUpiId] = useState('');
-  const [payee, setPayee] = useState<string | null>(null);
-  const [installed, setInstalled] = useState<Record<UpiApp, boolean>>({
-    phonepe: false,
-    paytm: false,
-  });
-  const scanned = useScan(s => s.result);
-  const clearScan = useScan(s => s.setResult);
-
-  React.useEffect(() => {
-    (['phonepe', 'paytm'] as UpiApp[]).forEach(app =>
-      Linking.canOpenURL(`${UPI_SCHEMES[app]}://`)
-        .then(ok => setInstalled(p => ({...p, [app]: ok})))
-        .catch(() => {}),
-    );
-  }, []);
-  React.useEffect(() => {
-    if (scanned) {
-      setUpiId(scanned.pa);
-      setPayee(scanned.pn);
-      if (scanned.am && !amount) {
-        setAmount(minorToInput(scanned.am));
-      }
-      if (scanned.tn && !description) {
-        setDescription(scanned.tn);
-      }
-      clearScan(null);
-    }
-  }, [scanned, amount, description, clearScan]);
-
-  const pay = async (app: UpiApp) => {
-    const minor = parseAmount(amount);
-    if (!minor) {
-      return setError('Enter an amount before paying.');
-    }
-    if (!isUpiId(upiId)) {
-      return setError(
-        'Scan a UPI QR code or enter a valid UPI ID to pre-fill the payment.',
-      );
-    }
-    try {
-      await Linking.openURL(
-        buildUpiLink(app, {
-          pa: upiId,
-          pn: payee,
-          amountMinor: minor,
-          note: description,
-        }),
-      );
-    } catch {
-      setError(`Could not open ${app === 'phonepe' ? 'PhonePe' : 'Paytm'}.`);
-    }
-  };
 
   const catById = useMemo(
     () => new Map(categories.map(c => [c.id, c])),
@@ -504,66 +448,6 @@ export function TxEditScreen(): React.JSX.Element {
           placeholder="Add a note"
           multiline
         />
-        {kind === 'expense' ? (
-          <View
-            style={{
-              backgroundColor: t.colors.surface,
-              borderRadius: t.radii.md,
-              borderWidth: 1,
-              borderColor: t.colors.line,
-              padding: 12,
-              gap: 10,
-            }}>
-            <Text variant="bodyStrong">Pay with UPI</Text>
-            <TextField
-              label="Pay to (UPI ID)"
-              value={upiId}
-              onChangeText={v => {
-                setUpiId(v);
-                setPayee(null);
-              }}
-              autoCapitalize="none"
-              autoCorrect={false}
-              placeholder="name@bank"
-            />
-            {payee ? (
-              <Text variant="footnote" color="ink2">
-                Payee: {payee}
-              </Text>
-            ) : null}
-            <Button
-              label="Scan QR code"
-              kind="secondary"
-              onPress={() => nav.navigate('ScanQr')}
-            />
-            <View style={{flexDirection: 'row', gap: 10}}>
-              {installed.phonepe ? (
-                <Button
-                  label="Pay with PhonePe"
-                  onPress={() => pay('phonepe')}
-                  style={{flex: 1}}
-                />
-              ) : null}
-              {installed.paytm ? (
-                <Button
-                  label="Pay with Paytm"
-                  onPress={() => pay('paytm')}
-                  style={{flex: 1}}
-                />
-              ) : null}
-            </View>
-            {!installed.phonepe && !installed.paytm ? (
-              <Text variant="footnote" color="ink2">
-                PhonePe or Paytm isn't installed. Payment buttons appear when
-                one is.
-              </Text>
-            ) : null}
-            <Text variant="footnote" color="ink2">
-              The payment app can't tell us if you paid. Tap Save yourself
-              afterwards.
-            </Text>
-          </View>
-        ) : null}
         {error ? (
           <Text variant="callout" color="redText" accessibilityRole="alert">
             {error}
