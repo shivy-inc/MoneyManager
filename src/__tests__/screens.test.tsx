@@ -194,7 +194,8 @@ describe('screens render with data', () => {
     expect(grid).not.toContain('Rent');
     mockParams = {categoryId: 1};
     const subs = (await render(<S.CategorySubsScreen />)).text;
-    expect(subs).toContain('Edit Housing');
+    expect(subs).toContain('Housing');
+    expect(subs).not.toContain('Edit Housing');
     expect(subs).toContain('Rent');
   });
 

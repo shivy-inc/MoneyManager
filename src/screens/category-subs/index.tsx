@@ -2,6 +2,7 @@ import React from 'react';
 import {ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {Card} from '~/components/Card';
+import {Icon} from '~/components/Icon';
 import {HeaderAddButton} from '~/components/HeaderAddButton';
 import {Divider, ListRow} from '~/components/ListRow';
 import {Text} from '~/components/Text';
@@ -46,8 +47,17 @@ export function CategorySubsScreen(): React.JSX.Element {
           <ListRow
             icon={parent.icon ?? 'spark'}
             color={parent.color ?? t.colors.teal}
-            title={`Edit ${parent.name}`}
+            title={parent.name}
             value={cap(parent.monthlyCapMinor)}
+            chevron={false}
+            right={
+              <Icon
+                name="pencil"
+                size={18}
+                color={t.colors.tealText}
+                strokeWidth={2.25}
+              />
+            }
             onPress={() => nav.navigate('CategoryEdit', {categoryId})}
           />
         </Card>
