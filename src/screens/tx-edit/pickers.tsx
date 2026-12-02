@@ -1,7 +1,9 @@
 import React, {useState} from 'react';
 import {Pressable, View} from 'react-native';
 import {BottomSheet} from '~/components/BottomSheet';
+import {Card} from '~/components/Card';
 import {Icon} from '~/components/Icon';
+import {IconTile} from '~/components/IconTile';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
 import {
@@ -16,60 +18,68 @@ import type {Account, Category} from '~/db/schema';
 
 const COLS = 3;
 
-/** One cell of the 3-column picker grid (name centred, chevron when it opens subcategories). */
+/** Picker tile — same look as the Categories screen grid (card + icon tile + name). */
 function GridCell({
   label,
+  icon,
+  color,
+  sub,
   selected,
-  chevron,
   onPress,
 }: {
   label: string;
+  icon: string;
+  color: string;
+  sub?: string;
   selected: boolean;
-  chevron?: boolean;
   onPress: () => void;
 }): React.JSX.Element {
   const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={chevron ? `${label}, has subcategories` : label}
+      accessibilityLabel={sub ? `${label}, ${sub}` : label}
       accessibilityState={{selected}}
       onPress={onPress}
-      style={{
-        width: `${100 / COLS}%`,
-        minHeight: 64,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: 6,
-        paddingVertical: 8,
-        borderRightWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: t.colors.line2,
-        backgroundColor: selected ? t.colors.tealSoft : 'transparent',
-      }}>
-      <Text
-        variant="callout"
-        color={selected ? 'tealText' : 'ink'}
-        numberOfLines={2}
-        style={{textAlign: 'center'}}>
-        {label}
-      </Text>
-      {chevron ? (
-        <Icon name="chevD" size={14} color={t.colors.ink3} strokeWidth={2} />
-      ) : null}
+      style={{width: `${100 / COLS - 2.4}%`}}>
+      <Card
+        style={{
+          minHeight: 96,
+          padding: 8,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+          borderWidth: 1.5,
+          borderColor: selected ? t.colors.teal : 'transparent',
+          backgroundColor: selected ? t.colors.tealSoft : t.colors.surface2,
+        }}>
+        <IconTile icon={icon} color={color} size={32} />
+        <Text
+          variant="subhead"
+          color={selected ? 'tealText' : 'ink'}
+          numberOfLines={2}
+          style={{textAlign: 'center'}}>
+          {label}
+        </Text>
+        {sub ? (
+          <Text variant="micro" color="ink2">
+            {sub}
+          </Text>
+        ) : null}
+      </Card>
     </Pressable>
   );
 }
 
 function Grid({children}: {children: React.ReactNode}): React.JSX.Element {
-  const t = useTheme();
   return (
     <View
       style={{
         flexDirection: 'row',
         flexWrap: 'wrap',
-        borderTopWidth: 1,
-        borderColor: t.colors.line2,
+        gap: 10,
+        paddingHorizontal: 16,
+        paddingBottom: 16,
       }}>
       {children}
     </View>
@@ -145,6 +155,8 @@ export function CategorySheet({
           <Grid>
             <GridCell
               label={`All ${open.name}`}
+              icon={open.icon ?? 'spark'}
+              color={open.color ?? t.colors.teal}
               selected={selectedId === open.id}
               onPress={() => onSelect(open.id)}
             />
@@ -152,6 +164,8 @@ export function CategorySheet({
               <GridCell
                 key={c.id}
                 label={c.name}
+                icon={c.icon ?? open.icon ?? 'spark'}
+                color={c.color ?? open.color ?? t.colors.teal}
                 selected={c.id === selectedId}
                 onPress={() => onSelect(c.id)}
               />
@@ -163,17 +177,22 @@ export function CategorySheet({
           {allowNone ? (
             <GridCell
               label="None (top level)"
+              icon="grid"
+              color={t.colors.ink3}
               selected={selectedId === null}
               onPress={() => onSelect(null)}
             />
           ) : null}
           {parents.map(p => {
-            const hasSubs = subsOf(p.id).length > 0;
+            const n = subsOf(p.id).length;
+            const hasSubs = n > 0;
             return (
               <GridCell
                 key={p.id}
                 label={p.name}
-                chevron={hasSubs}
+                icon={p.icon ?? 'spark'}
+                color={p.color ?? t.colors.teal}
+                sub={hasSubs ? `${n} sub` : undefined}
                 selected={p.id === selectedId || selected?.parentId === p.id}
                 onPress={() => (hasSubs ? setOpenId(p.id) : onSelect(p.id))}
               />
@@ -200,6 +219,7 @@ export function AccountSheet({
   onClose: () => void;
   onSelect: (id: number) => void;
 }): React.JSX.Element {
+  const t = useTheme();
   return (
     <BottomSheet visible={visible} title={title} onClose={onClose}>
       <Grid>
@@ -207,6 +227,14 @@ export function AccountSheet({
           <GridCell
             key={a.id}
             label={a.name}
+            icon={
+              a.kind === 'cash'
+                ? 'wallet'
+                : a.kind === 'card'
+                ? 'sheet'
+                : 'dollar'
+            }
+            color={a.color ?? t.colors.teal}
             selected={a.id === selectedId}
             onPress={() => onSelect(a.id)}
           />
