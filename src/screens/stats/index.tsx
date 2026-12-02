@@ -31,11 +31,11 @@ import {
   totals,
 } from '~/domain';
 import {BottomSheet} from '~/components/BottomSheet';
-import {DateSheet} from '~/screens/tx-edit/pickers';
+import {DateSheet} from '~/components/Pickers';
 import {useData} from '~/stores/data';
 import {useUi} from '~/stores/ui';
 
-export function capLine(r: RollupRow): {
+function capLine(r: RollupRow): {
   text: string;
   color: string;
   bold: boolean;

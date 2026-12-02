@@ -15,6 +15,7 @@ import {
   weekdayLabels,
 } from '~/domain';
 import type {Account, Category} from '~/db/schema';
+import {ACCOUNT_GROUPS} from '~/constants/accountGroups';
 
 const COLS = 3;
 
@@ -203,14 +204,6 @@ export function CategorySheet({
     </BottomSheet>
   );
 }
-
-/** Account groups (the account "categories"); accounts sit inside these by kind. */
-const ACCOUNT_GROUPS: {kinds: string[]; title: string; icon: string}[] = [
-  {kinds: ['cash'], title: 'Cash', icon: 'wallet'},
-  {kinds: ['bank', 'savings'], title: 'Bank accounts', icon: 'dollar'},
-  {kinds: ['card'], title: 'Credit cards', icon: 'sheet'},
-  {kinds: ['other'], title: 'Other', icon: 'grid'},
-];
 
 export function AccountSheet({
   visible,

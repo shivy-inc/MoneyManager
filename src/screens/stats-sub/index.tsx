@@ -19,7 +19,7 @@ import {
   rangeLabel,
 } from '~/domain';
 import {useData} from '~/stores/data';
-import {useTrend} from '../stats-category/useTrend';
+import {useTrend} from '~/stores/hooks';
 
 /** Stats 3: one subcategory — trend graph, then its transactions by day or grouped by description. */
 export function StatsSubScreen(): React.JSX.Element {

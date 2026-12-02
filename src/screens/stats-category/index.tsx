@@ -21,7 +21,7 @@ import {
 } from '~/domain';
 import {useData} from '~/stores/data';
 import {useUi} from '~/stores/ui';
-import {useTrend} from './useTrend';
+import {useTrend} from '~/stores/hooks';
 
 /** Stats 2: one main category — trend graph plus its subcategories for the selected period. */
 export function StatsCategoryScreen(): React.JSX.Element {

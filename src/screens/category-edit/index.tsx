@@ -16,7 +16,7 @@ import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
 import {minorToInput, parseAmount} from '~/domain';
 import {useData} from '~/stores/data';
-import {CategorySheet} from '../tx-edit/pickers';
+import {CategorySheet} from '~/components/Pickers';
 
 export function CategoryEditScreen(): React.JSX.Element {
   const t = useTheme();

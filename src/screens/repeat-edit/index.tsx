@@ -1,11 +1,12 @@
 import React, {useState} from 'react';
-import {Alert, Keyboard, Pressable, ScrollView, View} from 'react-native';
+import {Alert, Keyboard, ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AmountField} from '~/components/AmountField';
 import {AmountPad} from '~/components/AmountPad';
 import {Button} from '~/components/Button';
-import {Icon} from '~/components/Icon';
+import {MonthStepper} from '~/components/MonthStepper';
+import {PickerField} from '~/components/PickerField';
 import {IconTile} from '~/components/IconTile';
 import {Segmented} from '~/components/Segmented';
 import {Text} from '~/components/Text';
@@ -16,7 +17,7 @@ import {evaluateAmount, longDayLabel, minorToInput, todayLocal} from '~/domain';
 import {getDb} from '~/db/client';
 import {AnyDb, deleteRecurrence, saveRecurrence} from '~/api/repo';
 import {useData} from '~/stores/data';
-import {AccountSheet, CategorySheet, DateSheet} from '../tx-edit/pickers';
+import {AccountSheet, CategorySheet, DateSheet} from '~/components/Pickers';
 
 type Kind = 'expense' | 'income' | 'transfer';
 
@@ -126,65 +127,6 @@ export function RepeatEditScreen(): React.JSX.Element {
       ],
     );
 
-  const field = (
-    label: string,
-    value: string,
-    onPress: () => void,
-    left?: React.ReactNode,
-    sub?: string,
-  ) => (
-    <View style={{gap: 6}}>
-      <Text variant="caption" color="ink2">
-        {label}
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value || 'not set'}`}
-        onPress={onPress}
-        style={{
-          minHeight: 48,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 12,
-          backgroundColor: t.colors.surface,
-          borderWidth: 1,
-          borderColor: t.colors.line,
-          borderRadius: t.radii.md,
-        }}>
-        {left}
-        <View style={{flex: 1}}>
-          <Text variant="body" color={value ? 'ink' : 'ink3'}>
-            {value || `Select ${label.toLowerCase()}`}
-          </Text>
-          {sub ? (
-            <Text variant="footnote" color="ink2">
-              {sub}
-            </Text>
-          ) : null}
-        </View>
-        <Icon name="chevD" size={18} color={t.colors.ink3} />
-      </Pressable>
-    </View>
-  );
-
-  const stepBtn = (label: string, glyph: string, onPress: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={{
-        width: 44,
-        height: 44,
-        borderRadius: 10,
-        backgroundColor: t.colors.surface2,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-      <Text variant="headline">{glyph}</Text>
-    </Pressable>
-  );
-
   return (
     <View style={{flex: 1, backgroundColor: t.colors.bg}}>
       <ScrollView
@@ -202,17 +144,12 @@ export function RepeatEditScreen(): React.JSX.Element {
             {value: 'transfer', label: 'Transfer'},
           ]}
         />
-        {field('Next date', longDayLabel(nextDate), () => openSheet('date'))}
-        <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
-          <Text variant="callout" color="ink2" style={{flex: 1}}>
-            Repeats every
-          </Text>
-          {stepBtn('Fewer months', '−', () => setEvery(Math.max(1, every - 1)))}
-          <Text variant="bodyStrong">
-            {every} month{every > 1 ? 's' : ''}
-          </Text>
-          {stepBtn('More months', '+', () => setEvery(Math.min(12, every + 1)))}
-        </View>
+        <PickerField
+          label="Next date"
+          value={longDayLabel(nextDate)}
+          onPress={() => openSheet('date')}
+        />
+        <MonthStepper every={every} onChange={setEvery} />
         <AmountField
           value={amount}
           currency={appSettings.currency}
@@ -220,29 +157,35 @@ export function RepeatEditScreen(): React.JSX.Element {
           color={kind === 'income' ? t.colors.blue : undefined}
           onPress={openPad}
         />
-        {kind !== 'transfer'
-          ? field(
-              'Category',
-              cat?.name ?? '',
-              () => openSheet('cat'),
+        {kind !== 'transfer' ? (
+          <PickerField
+            label="Category"
+            value={cat?.name ?? ''}
+            onPress={() => openSheet('cat')}
+            left={
               cat ? (
                 <IconTile
                   icon={cat.icon ?? parent?.icon ?? 'spark'}
                   color={cat.color ?? parent?.color ?? t.colors.teal}
                   size={30}
                 />
-              ) : null,
-              parent?.name,
-            )
-          : null}
-        {field(
-          kind === 'transfer' ? 'From account' : 'Account',
-          acc?.name ?? '',
-          () => openSheet('acc'),
-        )}
-        {kind === 'transfer'
-          ? field('To account', toAcc?.name ?? '', () => openSheet('to'))
-          : null}
+              ) : null
+            }
+            sub={parent?.name}
+          />
+        ) : null}
+        <PickerField
+          label={kind === 'transfer' ? 'From account' : 'Account'}
+          value={acc?.name ?? ''}
+          onPress={() => openSheet('acc')}
+        />
+        {kind === 'transfer' ? (
+          <PickerField
+            label="To account"
+            value={toAcc?.name ?? ''}
+            onPress={() => openSheet('to')}
+          />
+        ) : null}
         <TextField
           label="Description"
           value={description}

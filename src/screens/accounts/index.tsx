@@ -20,13 +20,7 @@ import {
   countAccountUsage,
   deleteAccount,
 } from '~/api/repo';
-
-const GROUPS: {kind: string[]; title: string; icon: string}[] = [
-  {kind: ['cash'], title: 'Cash', icon: 'wallet'},
-  {kind: ['bank', 'savings'], title: 'Bank accounts', icon: 'dollar'},
-  {kind: ['card'], title: 'Credit cards', icon: 'sheet'},
-  {kind: ['other'], title: 'Other', icon: 'grid'},
-];
+import {ACCOUNT_GROUPS} from '~/constants/accountGroups';
 
 export function AccountsScreen(): React.JSX.Element {
   const t = useTheme();
@@ -189,9 +183,9 @@ export function AccountsScreen(): React.JSX.Element {
             No accounts yet. Add one to start recording transactions.
           </Text>
         ) : null}
-        {GROUPS.map(g => {
+        {ACCOUNT_GROUPS.map(g => {
           const list = accounts.filter(
-            a => !a.archived && g.kind.includes(a.kind),
+            a => !a.archived && g.kinds.includes(a.kind),
           );
           if (!list.length) {
             return null;
@@ -260,14 +254,7 @@ export function AccountsScreen(): React.JSX.Element {
             Group
           </Text>
           <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
-            {(
-              [
-                ['cash', 'Cash'],
-                ['bank', 'Bank accounts'],
-                ['card', 'Credit cards'],
-                ['other', 'Other'],
-              ] as const
-            ).map(([k, label]) => (
+            {ACCOUNT_GROUPS.map(({kinds: [k], title: label}) => (
               <Pressable
                 key={k}
                 accessibilityRole="button"

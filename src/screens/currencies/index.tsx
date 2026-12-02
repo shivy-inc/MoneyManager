@@ -22,7 +22,7 @@ import {
 import {useData} from '~/stores/data';
 
 /** Round badge showing a currency symbol. */
-export function CurrencyBadge({
+function CurrencyBadge({
   code,
   active,
 }: {
