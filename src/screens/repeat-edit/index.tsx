@@ -8,18 +8,22 @@ import {Button} from '~/components/Button';
 import {MonthStepper} from '~/components/MonthStepper';
 import {PickerField} from '~/components/PickerField';
 import {IconTile} from '~/components/IconTile';
-import {Segmented} from '~/components/Segmented';
+import {TxTypeTabs} from '~/components/TxTypeTabs';
 import {Text} from '~/components/Text';
 import {TextField} from '~/components/TextField';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
-import {evaluateAmount, longDayLabel, minorToInput, todayLocal} from '~/domain';
+import {
+  TxType,
+  longDayLabel,
+  minorToInput,
+  positiveAmount,
+  todayLocal,
+} from '~/domain';
 import {getDb} from '~/db/client';
 import {AnyDb, deleteRecurrence, saveRecurrence} from '~/api/repo';
 import {useData} from '~/stores/data';
 import {AccountSheet, CategorySheet, DateSheet} from '~/components/Pickers';
-
-type Kind = 'expense' | 'income' | 'transfer';
 
 /** Create or edit a repeat (recurrence). Changes apply to future occurrences only. */
 export function RepeatEditScreen(): React.JSX.Element {
@@ -31,7 +35,7 @@ export function RepeatEditScreen(): React.JSX.Element {
   const existing = recurrences.find(r => r.id === recurrenceId);
   const active = accounts.filter(a => !a.archived);
 
-  const [kind, setKind] = useState<Kind>(existing?.type ?? 'expense');
+  const [kind, setKind] = useState<TxType>(existing?.type ?? 'expense');
   const [amount, setAmount] = useState(
     existing ? minorToInput(existing.amountMinor) : '',
   );
@@ -73,7 +77,7 @@ export function RepeatEditScreen(): React.JSX.Element {
   const acc = accounts.find(a => a.id === accountId);
   const toAcc = accounts.find(a => a.id === toAccountId);
 
-  const changeKind = (k: Kind) => {
+  const changeKind = (k: TxType) => {
     setKind(k);
     if (k !== kind) {
       setCategoryId(null);
@@ -82,8 +86,8 @@ export function RepeatEditScreen(): React.JSX.Element {
   };
 
   const save = async () => {
-    const minor = evaluateAmount(amount);
-    if (!minor || minor <= 0) {
+    const minor = positiveAmount(amount);
+    if (!minor) {
       return setError('Enter an amount greater than zero.');
     }
     if (kind !== 'transfer' && !categoryId) {
@@ -135,15 +139,7 @@ export function RepeatEditScreen(): React.JSX.Element {
         alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: 16, gap: 14, paddingBottom: 24}}>
-        <Segmented
-          value={kind}
-          onChange={changeKind}
-          options={[
-            {value: 'income', label: 'Income'},
-            {value: 'expense', label: 'Expense'},
-            {value: 'transfer', label: 'Transfer'},
-          ]}
-        />
+        <TxTypeTabs value={kind} onChange={changeKind} />
         <PickerField
           label="Next date"
           value={longDayLabel(nextDate)}

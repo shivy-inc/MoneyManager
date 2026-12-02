@@ -128,3 +128,9 @@ export function pressKey(expr: string, key: PadKey): string {
   }
   return expr + key;
 }
+
+/** Positive paise from keypad text (a plain number or an expression), else null. */
+export function positiveAmount(text: string): number | null {
+  const v = evaluateAmount(text);
+  return v !== null && v > 0 ? v : null;
+}

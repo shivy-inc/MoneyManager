@@ -97,3 +97,40 @@ export function parseRate(text: string): number | null {
 /** Rate for display, without trailing zeros: 83.5, 0.5695. */
 export const formatRate = (rate: number): string =>
   String(Number(rate.toFixed(6)));
+
+/**
+ * Rate to the main currency for an entry typed in `currency`: the entry's own
+ * saved rate when it was already in that currency, else today's sub rate.
+ */
+export function entryRate(
+  currency: string,
+  main: string,
+  subs: SubCurrency[],
+  existing?: {
+    currency?: string | null;
+    amountMinor: number;
+    foreignAmountMinor?: number | null;
+  },
+): number | null {
+  if (currency === main) {
+    return 1;
+  }
+  if (
+    existing?.currency === currency &&
+    existing.foreignAmountMinor &&
+    existing.foreignAmountMinor > 0
+  ) {
+    return existing.amountMinor / existing.foreignAmountMinor;
+  }
+  return subs.find(s => s.code === currency)?.rate ?? null;
+}
+
+/** Keypad currency chips: main, then subs, plus `current` if it was since removed. */
+export function padCurrencyList(
+  main: string,
+  subs: SubCurrency[],
+  current: string,
+): string[] {
+  const list = [main, ...subs.map(s => s.code)];
+  return list.includes(current) ? list : [...list, current];
+}

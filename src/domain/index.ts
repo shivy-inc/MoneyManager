@@ -4,6 +4,7 @@ export * from './periods';
 export * from './recurrence';
 export * from './balances';
 export * from './stats';
+export * from './trend';
 export * from './search';
 export * from './calc';
 export * from './currency';

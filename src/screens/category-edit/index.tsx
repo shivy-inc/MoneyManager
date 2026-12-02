@@ -1,7 +1,6 @@
-import React, {useMemo, useState} from 'react';
-import {Alert, Pressable, ScrollView, View} from 'react-native';
+import React, {useState} from 'react';
+import {Pressable, ScrollView, View} from 'react-native';
 import {useRoute} from '@react-navigation/native';
-import {BottomSheet} from '~/components/BottomSheet';
 import {Button} from '~/components/Button';
 import {Icon} from '~/components/Icon';
 import {Segmented} from '~/components/Segmented';
@@ -17,7 +16,7 @@ import {useNav} from '~/layout/useNav';
 import {minorToInput, parseAmount} from '~/domain';
 import {useData} from '~/stores/data';
 import {CategorySheet} from '~/components/Pickers';
-
+import {DeleteCategorySheets} from './DeleteCategorySheets';
 export function CategoryEditScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
@@ -25,7 +24,7 @@ export function CategoryEditScreen(): React.JSX.Element {
     categoryId?: number;
     parentId?: number;
   };
-  const {categories, transactions, saveCategory, deleteCategory} = useData();
+  const {categories, saveCategory} = useData();
   const existing = params.categoryId
     ? categories.find(c => c.id === params.categoryId)
     : undefined;
@@ -42,31 +41,11 @@ export function CategoryEditScreen(): React.JSX.Element {
   const [cap, setCap] = useState(
     existing?.monthlyCapMinor ? minorToInput(existing.monthlyCapMinor) : '',
   );
-  const [sheet, setSheet] = useState<'parent' | 'delete' | 'move' | null>(null);
-  const [moveTo, setMoveTo] = useState<number | null>(null);
+  const [sheet, setSheet] = useState<'parent' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const parent = parentId ? categories.find(c => c.id === parentId) : undefined;
   const effType = parent?.type ?? type;
-  const family = useMemo(
-    () =>
-      existing
-        ? [
-            existing.id,
-            ...categories
-              .filter(c => c.parentId === existing.id)
-              .map(c => c.id),
-          ]
-        : [],
-    [categories, existing],
-  );
-  const affected = useMemo(
-    () =>
-      transactions.filter(
-        x => x.categoryId !== null && family.includes(x.categoryId),
-      ).length,
-    [transactions, family],
-  );
   const hasSubs = existing
     ? categories.some(c => c.parentId === existing.id)
     : false;
@@ -89,23 +68,6 @@ export function CategoryEditScreen(): React.JSX.Element {
     });
     nav.goBack();
   };
-
-  const confirmDelete = async () => {
-    if (!existing) {
-      return;
-    }
-    if (affected > 0 && moveTo === null) {
-      return Alert.alert(
-        'Choose a category',
-        'Pick where the transactions should go.',
-      );
-    }
-    await deleteCategory(existing.id, moveTo);
-    setSheet(null);
-    nav.goBack();
-  };
-
-  const moveTarget = moveTo ? categories.find(c => c.id === moveTo) : undefined;
 
   return (
     <ScrollView
@@ -250,10 +212,7 @@ export function CategoryEditScreen(): React.JSX.Element {
           <Button
             label="Delete"
             kind="secondary"
-            onPress={() => {
-              setMoveTo(null);
-              setSheet('delete');
-            }}
+            onPress={() => setSheet('delete')}
             style={{flex: 1}}
           />
         ) : null}
@@ -282,72 +241,14 @@ export function CategoryEditScreen(): React.JSX.Element {
           setSheet(null);
         }}
       />
-      <BottomSheet
-        visible={sheet === 'delete'}
-        title={existing ? `Delete ${existing.name}?` : ''}
-        onClose={() => setSheet(null)}>
-        <View style={{padding: 16, gap: 12}}>
-          {affected > 0 ? (
-            <>
-              <Text variant="callout" color="ink2">
-                Move {affected} transaction{affected === 1 ? '' : 's'} to
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setSheet('move')}
-                style={{
-                  minHeight: 48,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  paddingHorizontal: 12,
-                  backgroundColor: t.colors.surface2,
-                  borderRadius: t.radii.md,
-                }}>
-                <Text
-                  variant="body"
-                  style={{flex: 1}}
-                  color={moveTarget ? 'ink' : 'ink3'}>
-                  {moveTarget?.name ?? 'Choose a category'}
-                </Text>
-                <Icon name="chevD" size={18} color={t.colors.ink3} />
-              </Pressable>
-              <Text variant="footnote" color="ink2">
-                Required, so no transaction is left without a category.
-              </Text>
-            </>
-          ) : (
-            <Text variant="callout" color="ink2">
-              No transactions use this category.
-            </Text>
-          )}
-          <Button
-            kind="danger"
-            label={
-              family.length > 1
-                ? `Delete ${family.length} categories`
-                : 'Delete category'
-            }
-            onPress={confirmDelete}
-          />
-          <Button
-            kind="secondary"
-            label="Cancel"
-            onPress={() => setSheet(null)}
-          />
-        </View>
-      </BottomSheet>
-      <CategorySheet
-        visible={sheet === 'move'}
-        type={existing?.type ?? 'expense'}
-        categories={categories}
-        selectedId={moveTo}
-        excludeId={existing?.id}
-        onClose={() => setSheet('delete')}
-        onSelect={id => {
-          setMoveTo(id);
-          setSheet('delete');
-        }}
-      />
+      {existing ? (
+        <DeleteCategorySheets
+          category={existing}
+          visible={sheet === 'delete'}
+          onClose={() => setSheet(null)}
+          onDeleted={() => nav.goBack()}
+        />
+      ) : null}
     </ScrollView>
   );
 }
