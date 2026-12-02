@@ -187,6 +187,17 @@ describe('screens render with data', () => {
     expect(r.text).toContain('Rent — August');
   });
 
+  it('Categories grid and subcategory list', async () => {
+    const grid = (await render(<S.CategoriesScreen />)).text;
+    expect(grid).toContain('Housing');
+    expect(grid).toContain('1 sub');
+    expect(grid).not.toContain('Rent');
+    mockParams = {categoryId: 1};
+    const subs = (await render(<S.CategorySubsScreen />)).text;
+    expect(subs).toContain('Edit Housing');
+    expect(subs).toContain('Rent');
+  });
+
   it('Accounts: balances include transfers and opening balance', async () => {
     const {text} = await render(<S.AccountsScreen />);
     expect(text).toContain('Balance');

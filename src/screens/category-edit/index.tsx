@@ -21,7 +21,10 @@ import {CategorySheet} from '../tx-edit/pickers';
 export function CategoryEditScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
-  const params = (useRoute().params ?? {}) as {categoryId?: number};
+  const params = (useRoute().params ?? {}) as {
+    categoryId?: number;
+    parentId?: number;
+  };
   const {categories, transactions, saveCategory, deleteCategory} = useData();
   const existing = params.categoryId
     ? categories.find(c => c.id === params.categoryId)
@@ -32,7 +35,7 @@ export function CategoryEditScreen(): React.JSX.Element {
     existing?.type ?? 'expense',
   );
   const [parentId, setParentId] = useState<number | null>(
-    existing?.parentId ?? null,
+    existing?.parentId ?? params.parentId ?? null,
   );
   const [color, setColor] = useState(existing?.color ?? EXPENSE_PALETTE[0]);
   const [icon, setIcon] = useState(existing?.icon ?? 'spark');

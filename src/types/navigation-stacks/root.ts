@@ -25,7 +25,8 @@ export type MoreStackParams = {
   Backup: undefined;
   Repeats: undefined;
   Categories: undefined;
-  CategoryEdit: {categoryId?: number};
+  CategorySubs: {categoryId: number};
+  CategoryEdit: {categoryId?: number; parentId?: number};
   ImportExport: undefined;
 };
 export type TabParams = {
