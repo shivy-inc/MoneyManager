@@ -5,7 +5,7 @@ import {BudgetBar} from '~/components/BudgetBar';
 import {Card} from '~/components/Card';
 import {SectionHeader} from '~/components/SectionHeader';
 import {Text} from '~/components/Text';
-import {TrendBars} from '~/components/TrendBars';
+import {TrendLine} from '~/components/TrendLine';
 import {TxRow} from '~/components/TxRow';
 import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
@@ -104,7 +104,7 @@ export function StatsCategoryScreen(): React.JSX.Element {
       </Card>
       <Card style={{padding: 16, gap: 8}}>
         <Text variant="bodyStrong">Last 12 months</Text>
-        <TrendBars
+        <TrendLine
           data={trend}
           selected={month}
           onSelect={setMonth}
