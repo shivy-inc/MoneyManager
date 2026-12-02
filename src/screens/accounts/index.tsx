@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {Pressable, ScrollView, View} from 'react-native';
+import {Pressable, View} from 'react-native';
 import {BottomSheet} from '~/components/BottomSheet';
 import {Button} from '~/components/Button';
 import {TextField} from '~/components/TextField';
@@ -67,8 +67,7 @@ export function AccountsScreen(): React.JSX.Element {
   );
   return (
     <Screen>
-      <ScrollView
-        contentContainerStyle={{padding: 16, gap: 12, paddingBottom: 32}}>
+      <View style={{flex: 1, padding: 16, gap: 12}}>
         <View
           style={{
             flexDirection: 'row',
@@ -187,7 +186,7 @@ export function AccountsScreen(): React.JSX.Element {
             </View>
           );
         })}
-      </ScrollView>
+      </View>
       <BottomSheet
         visible={editing !== null}
         title={editing?.id ? 'Edit account' : 'New account'}
