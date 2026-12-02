@@ -13,7 +13,9 @@ import {
 import {applyBundle, hasErrors, loadRealbyte} from '..';
 import {coreDataToIst, istParts, toMinor} from '../map';
 
-const SOURCE = path.join(os.homedir(), 'Downloads/money-manager/money.sqlite');
+// Point this at your own Realbyte export (.sqlite or .mmbak) to run the
+// real-data checks: MM_REALBYTE_SOURCE=/path/to/file npm test
+const SOURCE = process.env.MM_REALBYTE_SOURCE ?? '';
 // describe.skip still runs the body, so skip without calling it when missing.
 const realData = fs.existsSync(SOURCE)
   ? describe
@@ -64,49 +66,57 @@ realData('Realbyte import against the real database (temp copy)', () => {
     expect(hasErrors(summary)).toBe(false);
   });
 
-  it('matches the expected row counts', () => {
-    expect(summary).toMatchObject({
-      accounts: 3,
-      topLevelCategories: 36,
-      subCategories: 72,
-      income: 98,
-      expense: 3410,
-      transfers: 13,
-      recurrences: 5,
-      caps: 5,
-      firstDay: '2022-10-10',
-      lastDay: '2026-08-31',
-    });
-    const count = (sql: string) => (app.prepare(sql).get() as {c: number}).c;
-    expect(count('select count(*) c from accounts')).toBe(3);
+  it('row counts match the source', () => {
+    const one = (db: typeof app, sql: string) =>
+      (db.prepare(sql).get() as {c: number}).c;
+    const live = 'coalesce(ZISDEL, 0) = 0';
+    const tx = (t: number) =>
+      one(
+        src.raw,
+        `select count(*) c from ZINOUTCOME where ${live} and ZDO_TYPE = ${t}`,
+      );
+    const expected = {
+      accounts: one(src.raw, `select count(*) c from ZASSET where ${live}`),
+      income: tx(0),
+      expense: tx(1),
+      transfers: tx(3),
+      recurrences: one(
+        src.raw,
+        `select count(*) c from ZREPEATTRANSACTION where ${live}`,
+      ),
+    };
+    expect(summary).toMatchObject(expected);
+    expect(one(app, 'select count(*) c from accounts')).toBe(expected.accounts);
     expect(
-      count('select count(*) c from categories where parent_id is null'),
-    ).toBe(36);
+      one(app, 'select count(*) c from categories where parent_id is null'),
+    ).toBe(summary.topLevelCategories);
     expect(
-      count('select count(*) c from categories where parent_id is not null'),
-    ).toBe(72);
+      one(app, 'select count(*) c from categories where parent_id is not null'),
+    ).toBe(summary.subCategories);
+    for (const type of ['income', 'expense'] as const) {
+      expect(
+        one(app, `select count(*) c from transactions where type='${type}'`),
+      ).toBe(expected[type]);
+    }
     expect(
-      count("select count(*) c from transactions where type='income'"),
-    ).toBe(98);
+      one(app, "select count(*) c from transactions where type='transfer'"),
+    ).toBe(expected.transfers);
+    expect(one(app, 'select count(*) c from recurrences')).toBe(
+      expected.recurrences,
+    );
     expect(
-      count("select count(*) c from transactions where type='expense'"),
-    ).toBe(3410);
-    expect(
-      count("select count(*) c from transactions where type='transfer'"),
-    ).toBe(13);
-    expect(count('select count(*) c from recurrences')).toBe(5);
-    expect(
-      count(
+      one(
+        app,
         'select count(*) c from categories where monthly_cap_minor is not null',
       ),
-    ).toBe(5);
+    ).toBe(summary.caps);
   });
 
   it('monthly income/expense totals equal the source', () => {
     const source = src.raw
       .prepare(
         `select substr(ZTXDATESTR,1,7) m, ZDO_TYPE t, cast(round(sum(ZAMOUNT)*100) as integer) minor
-           from ZINOUTCOME where ZISDEL=0 and ZDO_TYPE in (0,1) group by 1,2`,
+           from ZINOUTCOME where coalesce(ZISDEL, 0) = 0 and ZDO_TYPE in (0,1) group by 1,2`,
       )
       .all() as {m: string; t: number | string; minor: number}[];
     const mine = app
@@ -137,7 +147,9 @@ realData('Realbyte import against the real database (temp copy)', () => {
 
   it("every transaction's day equals the source ZTXDATESTR", () => {
     const rows = src.raw
-      .prepare('select ZUID, ZTXDATESTR from ZINOUTCOME where ZISDEL=0')
+      .prepare(
+        'select ZUID, ZTXDATESTR from ZINOUTCOME where coalesce(ZISDEL, 0) = 0',
+      )
       .all() as {ZUID: string; ZTXDATESTR: string}[];
     const days = new Map(
       (
@@ -156,7 +168,7 @@ realData('Realbyte import against the real database (temp copy)', () => {
       checked++;
       expect(mine).toBe(r.ZTXDATESTR);
     }
-    expect(checked).toBe(3521);
+    expect(checked).toBe(summary.income + summary.expense + summary.transfers);
   });
 
   it('collapses transfers into pairs with from/to accounts', () => {
@@ -169,7 +181,7 @@ realData('Realbyte import against the real database (temp copy)', () => {
       to_account_id: number;
       category_id: number | null;
     }[];
-    expect(t).toHaveLength(13);
+    expect(t).toHaveLength(summary.transfers);
     for (const r of t) {
       expect(r.category_id).toBeNull();
       expect(r.to_account_id).not.toBe(r.account_id);
@@ -185,16 +197,14 @@ realData('Realbyte import against the real database (temp copy)', () => {
         }[]
       ).map(r => [r.key, r.value]),
     );
-    expect(s).toMatchObject({
-      currency: 'INR',
-      monthStartDay: '1',
-      weekStartDay: '0',
-      autocomplete: '1',
-    });
+    expect(s.currency).toMatch(/^[A-Z]{3}$/);
+    expect(Number(s.monthStartDay)).toBeGreaterThanOrEqual(1);
+    expect(['0', '1']).toContain(s.weekStartDay);
   });
 
   it('importing twice adds 0 rows', async () => {
-    expect(first.added.transactions).toBe(3521);
+    const txCount = summary.income + summary.expense + summary.transfers;
+    expect(first.added.transactions).toBe(txCount);
     const again = await applyBundle(exec, bundle);
     expect(again.added).toEqual({
       accounts: 0,
@@ -205,7 +215,7 @@ realData('Realbyte import against the real database (temp copy)', () => {
     const total = (
       app.prepare('select count(*) c from transactions').get() as {c: number}
     ).c;
-    expect(total).toBe(3521);
+    expect(total).toBe(txCount);
   });
 });
 

@@ -9,9 +9,11 @@ things go"). Prefer adding a new small file over growing a big one.
 
 ## Hard rules
 
-- **Never touch the real data.** `~/Downloads/money-manager/money.sqlite` is the
-  owner's Realbyte backup: read-only, or work on a temp copy. Never copy it,
-  or any `*.sqlite`, `*.db`, `*.mmbak`, `seed/` or backup file, into the repo.
+- **Never touch real data.** A Realbyte export (`.sqlite` / `.mmbak`) is
+  personal financial data: open it read-only or work on a temp copy. Never
+  copy it, or any `*.sqlite`, `*.db`, `*.mmbak`, `seed/` or backup file, into
+  the repo, and never put real names, amounts, counts or account details in
+  code, tests or docs. Use made-up fixtures.
 - **No Expo packages.** Ask before adding any dependency.
 - **No new network calls** (e.g. no currency-rate APIs) without asking.
 - **Money is integer minor units** (paise): `amountMinor: number`. Never store
@@ -33,11 +35,12 @@ Run all four checks before you report back. Installing dependencies:
 `npm install --prefer-online --cache /tmp/mm-npm-cache`. Pods: plain
 `pod install` in `ios/` (not `bundle exec`).
 
-Realbyte import check (must stay at 3 accounts / 108 categories / 3,521
-transactions / 5 repeats, and 0 added on a second run):
+Realbyte import check against your own export (prints counts; a second
+run must add 0 rows). The real-data tests run only when the env var is set:
 
 ```sh
-node scripts/run.js scripts/import-realbyte.ts ~/Downloads/money-manager/money.sqlite /tmp/mm-check/app.sqlite
+node scripts/run.js scripts/import-realbyte.ts /path/to/export.mmbak /tmp/mm-check/app.sqlite
+MM_REALBYTE_SOURCE=/path/to/export.mmbak npx jest src/import
 ```
 
 ## Where things go
@@ -122,19 +125,25 @@ topic file exported from `domain/index.ts`) plus a test in
   TextInput.
 - Every pressable needs `accessibilityRole` and a label; touch targets ≥ 44pt.
 
-## Building to the phone (Debug, needs Metro running)
+## Building to a phone
+
+Bundle ID / package: `in.co.shivy.moneymanager`. Use `Release` for a build
+that runs without Metro, `Debug` (with Metro running) while developing.
+`<device-udid>` comes from `xcrun xctrace list devices`, `<device-id>` from
+`xcrun devicectl list devices`, `<team-id>` is your Apple developer team.
 
 ```sh
 cd ios && xcodebuild -workspace MoneyManager.xcworkspace -scheme MoneyManager \
-  -configuration Debug -destination 'id=00008140-00187841346B001C' \
+  -configuration Release -destination 'id=<device-udid>' \
   -derivedDataPath build-device -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM=MCRN67YGT4 CODE_SIGN_STYLE=Automatic
-xcrun devicectl device install app --device D1810932-B473-5C0E-AD51-A71676023A3E \
-  build-device/Build/Products/Debug-iphoneos/MoneyManager.app
+  DEVELOPMENT_TEAM=<team-id> CODE_SIGN_STYLE=Automatic
+xcrun devicectl device install app --device <device-id> \
+  build-device/Build/Products/Release-iphoneos/MoneyManager.app
 ```
 
 The phone must be unlocked. The install often fails with "device
 disconnected"; retry it.
 
-The product brief is `plan.md` (kept out of git). Design specs are in
-`design/project/*.dc.html`. Where they disagree, `plan.md` wins.
+Design specs are in `design/project/*.dc.html` (see
+`design/artifact-type/reference/format.md` for how to read them). The app
+has moved on from them in places; the code is the source of truth.

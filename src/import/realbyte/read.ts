@@ -1,6 +1,6 @@
 import type {SourceData, SourceDb} from './types';
 
-/** SELECTs from plan.md §1.2. Live rows only (ZISDEL = 0 or NULL; newer backups leave it NULL on some rows). */
+/** SELECTs for the Realbyte Core Data tables. Live rows only (ZISDEL = 0 or NULL; newer backups leave it NULL on some rows). */
 export function readSource(db: SourceDb): SourceData {
   return {
     currencies: db.all(

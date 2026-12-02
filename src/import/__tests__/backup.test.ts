@@ -2,8 +2,6 @@
  * @jest-environment node
  */
 import fs from 'fs';
-import os from 'os';
-import path from 'path';
 import {drizzle} from 'drizzle-orm/better-sqlite3';
 import * as schema from '~/db/schema';
 import {
@@ -22,9 +20,8 @@ import {
   sqlExecutor,
 } from '../../../scripts/nodeAdapters';
 
-const SOURCE =
-  process.env.MM_REALBYTE_SOURCE ??
-  path.join(os.homedir(), 'Downloads/money-manager/money.sqlite');
+// Real-data checks run only with MM_REALBYTE_SOURCE=/path/to/realbyte/export
+const SOURCE = process.env.MM_REALBYTE_SOURCE ?? '';
 // describe.skip still runs the body, so skip without calling it when missing.
 const realData = fs.existsSync(SOURCE)
   ? describe
