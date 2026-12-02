@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More and settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Work Sans',sans-serif}
+a{color:#B83A2A}a:hover{color:#9E3022}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1355px; height: 1928px; box-sizing: border-box; padding: 40px; background: #ECEAE9; font-family: 'Work Sans', sans-serif">
+<div style="display: grid; grid-template-columns: repeat(3, 393px); column-gap: 48px; row-gap: 64px">
+<sc-for list="{{v}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; color: #3B4A49; height: 16px">{{p.label}}</div>
+<div style="width: 393px; height: 852px; border-radius: 48px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: {{p.bg}}; color: {{p.ink}}; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px {{p.line}}">
+<div style="height: 59px; flex-shrink: 0"></div>
+<sc-if value="{{p.isRoot}}" hint-placeholder-val="{{ true }}">
+<header style="flex-shrink: 0; padding: 8px 20px 4px">
+<h1 style="margin: 0; font-size: 27px; font-weight: 650; letter-spacing: -0.02em">More</h1>
+</header>
+</sc-if>
+<sc-if value="{{p.isSub}}" hint-placeholder-val="{{ false }}">
+<header style="height: 44px; flex-shrink: 0; position: relative; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid {{p.line}}">
+<a href="More.dc.html" style="height: 44px; display: flex; align-items: center; gap: 2px; color: {{p.tealText}}; text-decoration: none; font-size: 15px; font-weight: 500; position: relative; z-index: 1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>More</a>
+<h1 style="position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; font-weight: 600; pointer-events: none">{{p.title}}</h1>
+</header>
+</sc-if>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{p.sections}}" as="s" hint-placeholder-count="3">
+<section style="flex-shrink: 0">
+<div style="display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 6px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">{{s.h}}</h2><span style="font-size: 11px; color: {{p.ink2}}">{{s.hint}}</span></div>
+<div style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; overflow: hidden">
+<sc-for list="{{s.rows}}" as="r" hint-placeholder-count="3">
+<sc-if value="{{r.isLink}}" hint-placeholder-val="{{ true }}">
+<button style="width: 100%; min-height: 48px; border: 0; border-top: 1px solid {{r.sep}}; background: transparent; color: {{p.ink}}; text-align: left; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 12px">
+<span style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: {{r.lw}}; color: {{r.lc}}">{{r.n}}</span><sc-if value="{{r.hasCap}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{p.ink2}}">{{r.cap}}</span></sc-if></span>
+<span style="font-size: 13px; color: {{p.ink2}}">{{r.val}}</span>
+<sc-if value="{{r.chev}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.ink3}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></sc-if>
+</button>
+</sc-if>
+<sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 48px; box-sizing: border-box; border-top: 1px solid {{r.sep}}; display: flex; align-items: center; gap: 12px; padding: 8px 12px">
+<span style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; background: {{r.tint}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{r.fg}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">{{r.n}}</span><sc-if value="{{r.hasCap}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 1.4; color: {{p.ink2}}">{{r.cap}}</span></sc-if></span>
+<button role="switch" aria-checked="{{r.on}}" aria-label="{{r.n}}" style="width: 51px; height: 31px; flex-shrink: 0; border: 0; border-radius: 999px; padding: 2px; background: {{r.track}}; display: flex; justify-content: {{r.just}}"><span style="width: 27px; height: 27px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+</div>
+</sc-if>
+</sc-for>
+</div>
+</section>
+</sc-for>
+<sc-if value="{{p.isRoot}}" hint-placeholder-val="{{ true }}">
+<div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0 8px">
+<span style="font-size: 11px; color: {{p.ink2}}">Money Manager 1.4.0 (212)</span>
+<button aria-label="Copy build hash 7f3c2a9" style="min-height: 32px; border: 0; background: transparent; padding: 0 8px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: {{p.ink2}}">git 7f3c2a9</button>
+</div>
+</sc-if>
+</main>
+<nav aria-label="Tabs" style="flex-shrink: 0; height: 83px; box-sizing: border-box; padding-bottom: 34px; background: {{p.surface}}; border-top: 1px solid {{p.line}}; display: flex">
+<sc-for list="{{p.tabs}}" as="tb" hint-placeholder-count="4">
+<button style="flex: 1; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{tb.c}}; font-size: 9.5px; font-weight: {{tb.w}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.icon}}"></path></svg><span>{{tb.n}}</span></button>
+</sc-for>
+</nav>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1355,"height":1928}}'>
+const T={light:{mode:'Light',teal:'#EE6352',tealSoft:'#FDECEA',blue:'#3A72D4',violet:'#7E6BD4',amber:'#F2A73B',slate:'#7A7A82',red:'#D6304F',redText:'#B0213F',bg:'#F4F4F5',surface:'#FFFFFF',surface2:'#FAFAFA',ink:'#1C1C1E',ink2:'#66666B',ink3:'#A1A1A6',line:'#E5E5E8',line2:'#F0F0F2',tealText:'#B83A2A',primary:'#D04533',shadow:'0 1px 3px rgba(28,28,30,0.07)',a:'1F'},
+dark:{mode:'Dark',teal:'#F27A6C',tealSoft:'#3A2421',blue:'#5C8CE8',violet:'#9C8BE6',amber:'#F5B559',slate:'#8E8E96',red:'#FF6F8A',redText:'#FF6F8A',bg:'#121214',surface:'#1E1E20',surface2:'#262629',ink:'#F2F2F4',ink2:'#A5A5AB',ink3:'#74747A',line:'#333337',line2:'#2A2A2D',tealText:'#F27A6C',primary:'#F27A6C',shadow:'0 1px 3px rgba(0,0,0,0.35)',a:'2E'}};
+const I={repeat:'M17 3.5 20 6.5l-3 3M4 11V9.5a3 3 0 0 1 3-3h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4',sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',income:'M12 3.5V14M7.5 9.5 12 14l4.5-4.5M4.5 16.5V20h15v-3.5',tag:'M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5zM8 8h.01',wallet:'M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01',cloud:'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.2 9.6 4.2 4.2 0 0 0 7 18z',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',dollar:'M12 3v18M16.5 7.5c-.8-1.5-2.5-2.2-4.5-2.2-2.5 0-4.2 1.3-4.2 3.2 0 4.5 9 2.5 9 7 0 2-1.8 3.3-4.5 3.3-2.2 0-4-.9-4.8-2.5',bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',week:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h8',auto:'M5 7h14M5 12h8M5 17h5M15 16l2 2 4-4',phone:'M7 3h10v18H7zM11 18h2',restore:'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',mail:'M3.5 6h17v12h-17zM3.5 7l8.5 6 8.5-6',sheet:'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16',trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',up:'M12 20V9M7 14l5-5 5 5M5 4h14',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',pie:'M11 3.5v9h9A8.5 8.5 0 1 1 11 3.5zM14 3.6A8.5 8.5 0 0 1 20.4 10H14z',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const tabs=(t,a)=>[['Daily','list'],['Stats','pie'],['Accounts','wallet'],['More','grid']].map(([n,i])=>({n,icon:I[i],c:n===a?t.tealText:t.ink2,w:n===a?600:500}));
+const L=(n,icon,c,val,cap,extra)=>Object.assign({kind:'link',n,icon,c,val:val||'',cap:cap||''},extra||{});
+const S=(n,icon,c,on,cap)=>({kind:'switch',n,icon,c,on,cap:cap||''});
+const SCREENS={
+root:{title:'More',sections:[
+{h:'Transactions',hint:'',rows:[L('Repeat settings','repeat','teal','3 active'),L('Transaction settings','sliders','teal','','Month starts on the 1st · week on Sunday')]},
+{h:'Categories & accounts',hint:'',rows:[L('Income categories','income','blue','3'),L('Expense categories','tag','violet','12'),L('Accounts','wallet','amber','4')]},
+{h:'Settings',hint:'',rows:[L('Backup','cloud','blue','','iCloud on · last backup today 9:12 AM'),L('Passcode','lock','slate','Off'),L('Main currency','dollar','slate','USD $'),L('Daily reminder','bell','amber','9:00 PM'),L('Style','sun','slate','System')]}]},
+tx:{title:'Transaction settings',sections:[
+{h:'Periods',hint:'Used by Daily, Calendar and Stats',rows:[L('Monthly start date','cal','teal','1st','Each month runs 1st – end of month'),L('Weekly start day','week','teal','Sunday')]},
+{h:'Entry',hint:'',rows:[S('Autocomplete','auto','teal',true,'Suggests category, account and amount from past descriptions')]},
+{h:'Repeat',hint:'',rows:[L('Repeat settings','repeat','teal','3 active','Rent, Salary, Gym membership')]}]},
+backup:{title:'Backup',sections:[
+{h:'iCloud',hint:'Last backup today 9:12 AM',rows:[S('iCloud backup','cloud','blue',true,'Backs up automatically once a day on Wi‑Fi'),L('Back up now','up','blue','',null,{chev:false,lc:'tealText',lw:600})]},
+{h:'On this device',hint:'',rows:[L('Backup / restore on device','phone','slate','','Save a .json backup or restore from one')]},
+{h:'Export',hint:'248 transactions',rows:[L('Export to email','mail','violet','','Sends a backup file as an attachment'),L('Export to Excel','sheet','violet','.xlsx')]},
+{h:'Danger zone',hint:'',rows:[L('Reset all data','trash','red','','Deletes every transaction, category and account',{chev:false,lc:'redText',lw:600})]}]}};
+class Component extends DCLogic {
+renderVals() {
+const v=[];
+['light','dark'].forEach(m=>{const t=T[m];[['root','More'],['tx','Transaction settings'],['backup','Backup']].forEach(([k,l])=>{
+const sc=SCREENS[k];
+const sections=sc.sections.map(s=>({h:s.h,hint:s.hint,rows:s.rows.map((r,i)=>({n:r.n,cap:r.cap,hasCap:!!r.cap,val:r.val,icon:I[r.icon],fg:t[r.c],tint:t[r.c]+t.a,sep:i?t.line2:'transparent',isLink:r.kind==='link',isSwitch:r.kind==='switch',chev:r.chev!==false,lc:r.lc?t[r.lc]:t.ink,lw:r.lw||500,on:!!r.on,track:r.on?t.primary:t.line,just:r.on?'flex-end':'flex-start'}))}));
+v.push({...t,label:t.mode+' · '+l,isRoot:k==='root',isSub:k!=='root',title:sc.title,sections,tabs:tabs(t,'More')});
+});});
+return {v};
+}
+}
+</script>
+</body>
+</html>

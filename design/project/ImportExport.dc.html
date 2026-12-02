@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Import and export</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Work Sans',sans-serif}
+a{color:#00847A}a:hover{color:#006B63}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1355px; height: 1928px; box-sizing: border-box; padding: 40px; background: #ECEAE9; font-family: 'Work Sans', sans-serif">
+<div style="display: grid; grid-template-columns: repeat(3, 393px); column-gap: 48px; row-gap: 64px">
+<sc-for list="{{v}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; color: #3B4A49; height: 16px">{{p.label}}</div>
+<div style="width: 393px; height: 852px; border-radius: 48px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: {{p.bg}}; color: {{p.ink}}; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px {{p.line}}">
+<div style="height: 59px; flex-shrink: 0"></div>
+<header style="height: 44px; flex-shrink: 0; position: relative; display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid {{p.line}}">
+<a href="More.dc.html" style="height: 44px; display: flex; align-items: center; gap: 2px; color: {{p.tealText}}; text-decoration: none; font-size: 15px; font-weight: 500; position: relative; z-index: 1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>More</a>
+<h1 style="position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; font-weight: 600; pointer-events: none">Import &amp; export</h1>
+</header>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 8px">
+<div style="flex-shrink: 0; display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Export</h2><span style="font-size: 11px; color: {{p.ink2}}">{{p.count}} transactions</span></div>
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; overflow: hidden">
+<sc-for list="{{p.exports}}" as="e" hint-placeholder-count="2">
+<button style="width: 100%; border: 0; border-top: 1px solid {{e.sep}}; background: transparent; color: {{p.ink}}; text-align: left; display: flex; align-items: center; gap: 12px; padding: 13px 12px">
+<span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: {{e.tint}}; color: {{e.fg}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{e.n}}</span><span style="font-size: 11px; color: {{p.ink2}}">{{e.meta}}</span></span>
+<span style="font-size: 11.5px; font-weight: 600; color: {{p.ink2}}">{{e.ext}}</span>
+</button>
+</sc-for>
+</section>
+<div style="flex-shrink: 0; display: flex; align-items: baseline; justify-content: space-between; padding: 12px 4px 0"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Import</h2><span style="font-size: 11px; color: {{p.ink2}}">JSON backup or CSV</span></div>
+<sc-if value="{{p.idle}}" hint-placeholder-val="{{ true }}">
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 22px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<span style="width: 44px; height: 44px; border-radius: 999px; background: {{p.line2}}; color: {{p.ink2}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"></path></svg></span>
+<span style="font-size: 13px; font-weight: 600">Restore a backup or add transactions</span>
+<span style="font-size: 11px; color: {{p.ink2}}; max-width: 260px; line-height: 1.45">You'll see what's new before anything changes. Files never leave this device.</span>
+<button style="margin-top: 6px; height: 44px; padding: 0 18px; border: 1px solid {{p.line}}; border-radius: 10px; background: {{p.surface}}; color: {{p.tealText}}; font-size: 13px; font-weight: 600">Choose a file</button>
+<sc-if value="{{p.done}}" hint-placeholder-val="{{ false }}">
+<span style="margin-top: 4px; font-size: 11px; color: {{p.ink2}}">Last import: 12 added from money-manager-backup.json · just now</span>
+</sc-if>
+</section>
+</sc-if>
+<sc-if value="{{p.preview}}" hint-placeholder-val="{{ false }}">
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: {{p.blueTint}}; color: {{p.blue}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">money-manager-backup.json</span><span style="font-size: 11px; color: {{p.ink2}}">412 KB · exported Aug 20, 2026</span></span>
+<button style="height: 44px; border: 0; background: transparent; color: {{p.tealText}}; font-size: 13px; font-weight: 600; padding: 0 4px">Change</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: {{p.surface2}}; border: 1px solid {{p.line2}}; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">In file</span><span style="font-size: 19px; font-weight: 650">260</span></div>
+<div style="background: {{p.tealSoft}}; border: 1px solid {{p.tealLine}}; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.tealText}}">New</span><span style="font-size: 19px; font-weight: 650; color: {{p.tealText}}">12</span></div>
+<div style="background: {{p.surface2}}; border: 1px solid {{p.line2}}; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Duplicates</span><span style="font-size: 19px; font-weight: 650">248</span></div>
+</div>
+<span style="font-size: 11px; line-height: 1.45; color: {{p.ink2}}">Duplicates match on date, amount and description. Merge skips them; Replace all erases your current data first.</span>
+<button style="height: 48px; border: 0; border-radius: 10px; background: {{p.primary}}; color: {{p.onPrimary}}; font-size: 13px; font-weight: 600">Merge 12 new</button>
+<div style="display: flex; gap: 10px">
+<button style="flex: 1; height: 48px; border: 0; border-radius: 10px; background: {{p.redSoft}}; color: {{p.redText}}; font-size: 13px; font-weight: 600">Replace all</button>
+<button style="flex: 1; height: 48px; border: 0; border-radius: 10px; background: transparent; color: {{p.ink}}; font-size: 13px; font-weight: 600">Cancel</button>
+</div>
+</section>
+</sc-if>
+</main>
+<div style="height: 34px; flex-shrink: 0"></div>
+<sc-if value="{{p.done}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 50px; min-height: 52px; box-sizing: border-box; padding: 4px 4px 4px 14px; border-radius: 10px; background: {{p.toastBg}}; color: {{p.toastFg}}; box-shadow: 0 6px 16px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 10px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{p.toastAction}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+<span style="flex: 1; font-size: 13px; font-weight: 500">12 transactions imported</span>
+<button style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{p.toastAction}}; font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 5px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Undo</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1355,"height":1928}}'>
+const T={light:{mode:'Light',teal:'#00A99D',tealSoft:'#E6F7F5',blue:'#3A72D4',violet:'#7E6BD4',redSoft:'#FCEAE7',bg:'#F3F6F6',surface:'#FFFFFF',surface2:'#FAFCFC',ink:'#141E1D',ink2:'#5D6E6D',ink3:'#8FA09F',line:'#E2E8E8',line2:'#EFF3F3',tealText:'#007A70',redText:'#C23B2B',primary:'#00847A',onPrimary:'#FFFFFF',toastBg:'#141E1D',toastFg:'#F3F6F6',toastAction:'#22C1B3',shadow:'0 1px 3px rgba(20,30,29,0.07)',a:'1F'},
+dark:{mode:'Dark',teal:'#22C1B3',tealSoft:'#12302E',blue:'#5C8CE8',violet:'#9C8BE6',redSoft:'#3A1F1B',bg:'#0D1312',surface:'#18201F',surface2:'#1E2726',ink:'#E9F0EF',ink2:'#9BADAB',ink3:'#6E8180',line:'#293433',line2:'#212B2A',tealText:'#22C1B3',redText:'#F2705C',primary:'#22C1B3',onPrimary:'#06201D',toastBg:'#E9F0EF',toastFg:'#141E1D',toastAction:'#006B63',shadow:'0 1px 3px rgba(0,0,0,0.35)',a:'2E'}};
+Object.assign(T.light,{teal:'#EE6352',tealD:'#D04533',tealSoft:'#FDECEA',blue:'#3A72D4',blueSoft:'#E8EFFB',red:'#D6304F',redSoft:'#FBE7EC',slate:'#7A7A82',bg:'#F4F4F5',surface:'#FFFFFF',surface2:'#FAFAFA',ink:'#1C1C1E',ink2:'#66666B',ink3:'#A1A1A6',line:'#E5E5E8',line2:'#F0F0F2',tealText:'#B83A2A',redText:'#B0213F',primary:'#D04533',onPrimary:'#FFFFFF',danger:'#B0213F',onDanger:'#FFFFFF',toastBg:'#1C1C1E',toastFg:'#F4F4F5',toastAction:'#F27A6C',scrim:'rgba(28,28,30,0.42)',shadow:'0 1px 3px rgba(28,28,30,0.07)'});
+Object.assign(T.dark,{teal:'#F27A6C',tealD:'#D9584A',tealSoft:'#3A2421',blue:'#5C8CE8',blueSoft:'#182740',red:'#FF6F8A',redSoft:'#3D1C25',slate:'#8E8E96',bg:'#121214',surface:'#1E1E20',surface2:'#262629',ink:'#F2F2F4',ink2:'#A5A5AB',ink3:'#74747A',line:'#333337',line2:'#2A2A2D',tealText:'#F27A6C',redText:'#FF6F8A',primary:'#F27A6C',onPrimary:'#2A0E09',danger:'#FF6F8A',onDanger:'#2A0E09',toastBg:'#F2F2F4',toastFg:'#1C1C1E',toastAction:'#9E3022',scrim:'rgba(0,0,0,0.6)',shadow:'0 1px 3px rgba(0,0,0,0.35)'});
+class Component extends DCLogic {
+renderVals() {
+const v=[];
+['light','dark'].forEach(m=>{const t=T[m];[['idle','Default'],['preview','Import preview'],['done','After import · Undo toast']].forEach(([s,l])=>{
+const exports=[['Export JSON','Full backup: categories, accounts, budgets','.json',t.teal],['Export CSV','Transactions only, one row each','.csv',t.violet]].map(([n,meta,ext,c],i)=>({n,meta,ext,fg:c,tint:c+t.a,sep:i?t.line2:'transparent'}));
+v.push({...t,label:t.mode+' · '+l,idle:s!=='preview',preview:s==='preview',done:s==='done',count:s==='done'?'260':'248',exports,blueTint:t.blue+t.a,tealLine:t.teal+'59'});
+});});
+return {v};
+}
+}
+</script>
+</body>
+</html>

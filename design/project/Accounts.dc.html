@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accounts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Work Sans',sans-serif}
+a{color:#00847A}a:hover{color:#006B63}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 473px; height: 1928px; box-sizing: border-box; padding: 40px; background: #ECEAE9; font-family: 'Work Sans', sans-serif">
+<div style="display: grid; grid-template-columns: repeat(1, 393px); row-gap: 64px">
+<sc-for list="{{v}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; color: #3B4A49; height: 16px">{{p.label}}</div>
+<div style="width: 393px; height: 852px; border-radius: 48px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: {{p.bg}}; color: {{p.ink}}; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px {{p.line}}">
+<div style="height: 59px; flex-shrink: 0"></div>
+<header style="flex-shrink: 0; padding: 8px 20px 10px">
+<h1 style="margin: 0; font-size: 27px; font-weight: 650; letter-spacing: -0.02em">Accounts</h1>
+</header>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 16px">
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 16px 16px 12px">
+<div style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Net worth</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+<span style="font-size: 27px; font-weight: 650; letter-spacing: -0.02em">$22,143.78</span>
+<span style="height: 22px; padding: 0 8px; border-radius: 999px; background: {{p.blueSoft}}; color: {{p.blue}}; font-size: 11.5px; font-weight: 600; display: flex; align-items: center; gap: 3px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>3.4%</span>
+</div>
+<div style="font-size: 11px; color: {{p.ink2}}; margin-top: 4px">+$728.12 vs last month</div>
+<svg width="329" height="132" viewBox="0 0 329 132" role="img" aria-label="Net worth trend, July 2025 to August 2026, rising from $17,200 to $22,144" style="display: block; margin-top: 14px">
+<line x1="0" y1="20" x2="329" y2="20" stroke="{{p.line2}}" stroke-width="1"></line>
+<line x1="0" y1="60" x2="329" y2="60" stroke="{{p.line2}}" stroke-width="1"></line>
+<line x1="0" y1="100" x2="329" y2="100" stroke="{{p.line}}" stroke-width="1"></line>
+<path d="{{area}}" fill="{{p.areaFill}}"></path>
+<path d="{{lineD}}" fill="none" stroke="{{p.teal}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>
+<circle cx="{{endX}}" cy="{{endY}}" r="4.5" fill="{{p.surface}}" stroke="{{p.teal}}" stroke-width="2.25"></circle>
+<text x="0" y="122" font-size="9.5" fill="{{p.ink2}}" font-family="Work Sans">Jul ’25</text>
+<text x="108" y="122" font-size="9.5" fill="{{p.ink2}}" font-family="Work Sans">Jan</text>
+<text x="210" y="122" font-size="9.5" fill="{{p.ink2}}" font-family="Work Sans">Apr</text>
+<text x="329" y="122" font-size="9.5" fill="{{p.ink2}}" font-family="Work Sans" text-anchor="end">Aug ’26</text>
+</svg>
+</section>
+<section style="flex-shrink: 0">
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 8px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Accounts</h2>
+<span style="font-size: 11px; color: {{p.ink2}}">4 accounts · tap to edit</span>
+</div>
+<div style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; overflow: hidden">
+<sc-for list="{{p.accts}}" as="a" hint-placeholder-count="4">
+<button style="width: 100%; border: 0; border-top: 1px solid {{a.sep}}; background: transparent; color: {{p.ink}}; text-align: left; display: flex; align-items: center; gap: 12px; padding: 13px 12px">
+<span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: {{a.tint}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{a.fg}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">{{a.n}}</span><span style="font-size: 11px; color: {{p.ink2}}">{{a.meta}}</span></span>
+<span style="font-size: 13px; font-weight: 650">{{a.bal}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.ink3}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-for>
+</div>
+</section>
+</main>
+<nav aria-label="Tabs" style="flex-shrink: 0; height: 83px; box-sizing: border-box; padding-bottom: 34px; background: {{p.surface}}; border-top: 1px solid {{p.line}}; display: flex">
+<sc-for list="{{p.tabs}}" as="tb" hint-placeholder-count="5">
+<button style="flex: 1; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{tb.c}}; font-size: 9.5px; font-weight: {{tb.w}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.icon}}"></path></svg><span>{{tb.n}}</span></button>
+</sc-for>
+</nav>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":473,"height":1928}}'>
+const T={light:{mode:'Light',teal:'#00A99D',tealSoft:'#E6F7F5',blue:'#3A72D4',violet:'#7E6BD4',slate:'#6B8080',amber:'#F2A73B',bg:'#F3F6F6',surface:'#FFFFFF',ink:'#141E1D',ink2:'#5D6E6D',ink3:'#8FA09F',line:'#E2E8E8',line2:'#EFF3F3',tealText:'#007A70',shadow:'0 1px 3px rgba(20,30,29,0.07)',a:'1F'},
+dark:{mode:'Dark',teal:'#22C1B3',tealSoft:'#12302E',blue:'#5C8CE8',violet:'#9C8BE6',slate:'#8AA1A0',amber:'#F5B559',bg:'#0D1312',surface:'#18201F',ink:'#E9F0EF',ink2:'#9BADAB',ink3:'#6E8180',line:'#293433',line2:'#212B2A',tealText:'#22C1B3',shadow:'0 1px 3px rgba(0,0,0,0.35)',a:'2E'}};
+const I={list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pie:'M11 3.5v9h9A8.5 8.5 0 1 1 11 3.5zM14 3.6A8.5 8.5 0 0 1 20.4 10H14z',wallet:'M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const tabs=(t,a)=>[['Daily','list'],['Stats','pie'],['Accounts','wallet'],['More','grid']].map(([n,i])=>({n,icon:I[i],c:n===a?t.tealText:t.ink2,w:n===a?600:500}));
+const VALS=[17.2,17.6,17.4,18.1,18.5,18.0,18.7,19.2,19.6,19.9,20.4,20.9,21.42,22.14];
+const W=329,TOP=12,BOT=100,MIN=16.5,MAX=22.6;
+const P=VALS.map((v,i)=>[i*(W-6)/(VALS.length-1)+1,BOT-(v-MIN)/(MAX-MIN)*(BOT-TOP)]);
+const smooth=(pts)=>{let d='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=' C'+c1.map(n=>n.toFixed(1)).join(' ')+' '+c2.map(n=>n.toFixed(1)).join(' ')+' '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);}return d;};
+const LINE=smooth(P);
+const AREA=LINE+' L'+P[P.length-1][0].toFixed(1)+' '+BOT+' L'+P[0][0].toFixed(1)+' '+BOT+' Z';
+Object.assign(T.light,{teal:'#EE6352',tealD:'#D04533',tealSoft:'#FDECEA',blue:'#3A72D4',blueSoft:'#E8EFFB',red:'#D6304F',redSoft:'#FBE7EC',slate:'#7A7A82',bg:'#F4F4F5',surface:'#FFFFFF',surface2:'#FAFAFA',ink:'#1C1C1E',ink2:'#66666B',ink3:'#A1A1A6',line:'#E5E5E8',line2:'#F0F0F2',tealText:'#B83A2A',redText:'#B0213F',primary:'#D04533',onPrimary:'#FFFFFF',danger:'#B0213F',onDanger:'#FFFFFF',toastBg:'#1C1C1E',toastFg:'#F4F4F5',toastAction:'#F27A6C',scrim:'rgba(28,28,30,0.42)',shadow:'0 1px 3px rgba(28,28,30,0.07)'});
+Object.assign(T.dark,{teal:'#F27A6C',tealD:'#D9584A',tealSoft:'#3A2421',blue:'#5C8CE8',blueSoft:'#182740',red:'#FF6F8A',redSoft:'#3D1C25',slate:'#8E8E96',bg:'#121214',surface:'#1E1E20',surface2:'#262629',ink:'#F2F2F4',ink2:'#A5A5AB',ink3:'#74747A',line:'#333337',line2:'#2A2A2D',tealText:'#F27A6C',redText:'#FF6F8A',primary:'#F27A6C',onPrimary:'#2A0E09',danger:'#FF6F8A',onDanger:'#2A0E09',toastBg:'#F2F2F4',toastFg:'#1C1C1E',toastAction:'#9E3022',scrim:'rgba(0,0,0,0.6)',shadow:'0 1px 3px rgba(0,0,0,0.35)'});
+class Component extends DCLogic {
+renderVals() {
+const v=['light','dark'].map(m=>{const t=T[m];
+const accts=[['Chase 4412','Checking','$4,862.15',t.blue],['Amex Gold','Credit card · due Sep 3','−$1,284.37',t.amber],['Cash','Wallet','$146.00',t.slate],['Savings','High-yield savings','$18,420.00',t.teal]].map(([n,meta,bal,c],i)=>({n,meta,bal,fg:c,tint:c+t.a,sep:i?t.line2:'transparent'}));
+return {...t,label:t.mode,areaFill:t.teal+(m==='light'?'1A':'26'),accts,tabs:tabs(t,'Accounts')};});
+return {v,lineD:LINE,area:AREA,endX:P[P.length-1][0].toFixed(1),endY:P[P.length-1][1].toFixed(1)};
+}
+}
+</script>
+</body>
+</html>

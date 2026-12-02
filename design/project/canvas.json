@@ -1,0 +1,22 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-01T12:00:00Z"},"title":"Money Manager","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1355,"h":1928,"title":"01 Daily · default, searching, empty"},
+"Calendar.dc.html":{"x":1435,"y":0,"w":914,"h":1928,"title":"02 Calendar · month grid, tapped day sheet"},
+"Stats.dc.html":{"x":2429,"y":0,"w":914,"h":1928,"title":"03 Stats · Expense tab, Income tab"},
+"Accounts.dc.html":{"x":3423,"y":0,"w":473,"h":1928,"title":"04 Accounts"},
+"StatsCategory.dc.html":{"x":3976,"y":0,"w":1355,"h":1928,"title":"03b Stats · category monthly trend (Aug, moved to Jun, income)"},
+"More.dc.html":{"x":0,"y":2350,"w":1355,"h":1928,"title":"05 More · main, transaction settings, backup"},
+"TxEdit.dc.html":{"x":1435,"y":2350,"w":1355,"h":1928,"title":"06 Transaction Edit · new + repeat, edit, category sheet"},
+"AllTransactions.dc.html":{"x":2870,"y":2350,"w":473,"h":1928,"title":"07 All Transactions"},
+"Categories.dc.html":{"x":3423,"y":2350,"w":473,"h":1928,"title":"08 Categories"},
+"CategoryEdit.dc.html":{"x":0,"y":4700,"w":914,"h":1928,"title":"09 Category Edit · edit, delete confirm"},
+"ImportExport.dc.html":{"x":994,"y":4700,"w":1355,"h":1928,"title":"10 Import & Export · idle, preview, undo toast"},
+"Components.dc.html":{"x":2429,"y":4700,"w":1640,"h":2160,"title":"Component sheet + proposed tokens"}
+},
+"order":["Main.dc.html","Calendar.dc.html","Stats.dc.html","Accounts.dc.html","StatsCategory.dc.html","More.dc.html","TxEdit.dc.html","AllTransactions.dc.html","Categories.dc.html","CategoryEdit.dc.html","ImportExport.dc.html","Components.dc.html"],
+"notes":{
+"t1":{"x":0,"y":-260,"text":"Core tabs","kind":"title1","maxW":5331},
+"t2":{"x":0,"y":2090,"text":"Entry, lists & settings","kind":"title1","maxW":3896},
+"t3":{"x":0,"y":4440,"text":"Categories, data & components","kind":"title1","maxW":4069}
+},
+"designSystems":[]}

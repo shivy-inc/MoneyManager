@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Category monthly trend</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Work Sans',sans-serif}
+a{color:#B83A2A}a:hover{color:#9E3022}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1355px; height: 1928px; box-sizing: border-box; padding: 40px; background: #ECEAE9; font-family: 'Work Sans', sans-serif">
+<div style="display: grid; grid-template-columns: repeat(3, 393px); column-gap: 48px; row-gap: 64px">
+<sc-for list="{{v}}" as="p" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 13px; font-weight: 600; color: #3B4A49; height: 16px">{{p.label}}</div>
+<div style="width: 393px; height: 852px; border-radius: 48px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: {{p.bg}}; color: {{p.ink}}; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px {{p.line}}">
+<div style="height: 59px; flex-shrink: 0"></div>
+<header style="height: 44px; flex-shrink: 0; position: relative; display: flex; align-items: center; padding: 0 8px">
+<a href="Stats.dc.html" style="height: 44px; display: flex; align-items: center; gap: 2px; color: {{p.tealText}}; text-decoration: none; font-size: 15px; font-weight: 500; position: relative; z-index: 1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Stats</a>
+<h1 style="position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; font-weight: 600; pointer-events: none">{{p.cat}}</h1>
+</header>
+<div style="height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid {{p.line}}">
+<button aria-label="Previous month" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: {{p.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="min-width: 132px; text-align: center; font-size: 16px; font-weight: 600; letter-spacing: -0.01em">{{p.monthName}}</span>
+<button aria-label="Next month" aria-disabled="{{p.atEnd}}" style="width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: {{p.nextC}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; align-items: center; gap: 12px">
+<span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 11px; background: {{p.tint}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{p.col}}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{p.icon}}"></path></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">{{p.eyebrow}}</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: {{p.amtC}}">{{p.amt}}</span><span style="height: 22px; padding: 0 8px; border-radius: 999px; background: {{p.line2}}; color: {{p.ink}}; font-size: 11.5px; font-weight: 600; display: flex; align-items: center">{{p.delta}}</span></span>
+<span style="font-size: 11px; color: {{p.ink2}}">{{p.sub}}</span>
+</div>
+</section>
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 14px; font-weight: 650">Every month</span><span style="font-size: 11px; color: {{p.ink2}}">Tap a bar to jump</span></div>
+<div role="img" aria-label="{{p.chartAria}}" style="position: relative; margin-top: 30px">
+<sc-if value="{{p.hasCap}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; bottom: {{p.capY}}; border-top: 1.5px dashed {{p.ink2}}; opacity: 0.7"></div>
+<span style="position: absolute; right: 0; bottom: {{p.capLY}}; font-size: 9.5px; font-weight: 600; color: {{p.ink2}}; background: {{p.surface}}; padding-left: 4px">Cap $600</span>
+</sc-if>
+<div style="height: 120px; display: flex; align-items: flex-end; gap: 5px; border-bottom: 1px solid {{p.line}}">
+<sc-for list="{{p.bars}}" as="b" hint-placeholder-count="12">
+<button aria-label="{{b.aria}}" aria-pressed="{{b.sel}}" style="flex: 1; height: 100%; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px">
+<sc-if value="{{b.sel}}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap; font-size: 9.5px; font-weight: 650; color: {{p.surface}}; background: {{p.ink}}; border-radius: 4px; padding: 1px 4px">{{b.short}}</span></sc-if>
+<span style="width: 100%; height: {{b.h}}; border-radius: 3px 3px 0 0; background: {{b.c}}"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 5px; margin-top: 4px">
+<sc-for list="{{p.bars}}" as="b" hint-placeholder-count="12">
+<span style="flex: 1; text-align: center; font-size: 9.5px; font-weight: {{b.lw}}; color: {{b.lc}}">{{b.l}}</span>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 14px; margin-top: 10px; font-size: 11px; color: {{p.ink2}}">
+<span>12-mo avg <span style="font-weight: 650; color: {{p.ink}}">{{p.avg}}</span></span>
+<span>High <span style="font-weight: 650; color: {{p.ink}}">{{p.high}}</span></span>
+<span>Low <span style="font-weight: 650; color: {{p.ink}}">{{p.low}}</span></span>
+</div>
+</section>
+<sc-if value="{{p.hasSplit}}" hint-placeholder-val="{{ true }}">
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="height: 10px; border-radius: 999px; overflow: hidden; display: flex; gap: 2px">
+<sc-for list="{{p.split}}" as="s" hint-placeholder-count="3"><span style="width: {{s.w}}; background: {{s.c}}"></span></sc-for>
+</div>
+<div style="display: flex; justify-content: space-between">
+<sc-for list="{{p.split}}" as="s" hint-placeholder-count="3">
+<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{s.c}}"></span>{{s.n}}</span><span style="font-size: 11px; color: {{p.ink2}}; padding-left: 13px">{{s.amt}}</span></span>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<section style="flex-shrink: 0; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; overflow: hidden">
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 12px 14px 8px"><span style="font-size: 14px; font-weight: 650">{{p.txTitle}}</span><span style="font-size: 11px; color: {{p.ink2}}">{{p.txHint}}</span></div>
+<sc-for list="{{p.tx}}" as="r" hint-placeholder-count="4">
+<a href="TxEdit.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-top: 1px solid {{p.line2}}; color: {{p.ink}}; text-decoration: none; min-height: 44px; box-sizing: border-box">
+<span style="width: 34px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 13px; font-weight: 650">{{r.d}}</span><span style="font-size: 9.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">{{r.w}}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">{{r.n}}</span><span style="font-size: 11px; color: {{p.ink2}}">{{r.meta}}</span></span>
+<span style="font-size: 13px; font-weight: 650; color: {{r.ac}}">{{r.amt}}</span>
+</a>
+</sc-for>
+</section>
+</main>
+<nav aria-label="Tabs" style="flex-shrink: 0; height: 83px; box-sizing: border-box; padding-bottom: 34px; background: {{p.surface}}; border-top: 1px solid {{p.line}}; display: flex">
+<sc-for list="{{p.tabs}}" as="tb" hint-placeholder-count="4">
+<button style="flex: 1; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{tb.c}}; font-size: 9.5px; font-weight: {{tb.w}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.icon}}"></path></svg><span>{{tb.n}}</span></button>
+</sc-for>
+</nav>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1355,"height":1928}}'>
+const T={light:{mode:'Light',teal:'#EE6352',tealD:'#D04533',tealSoft:'#FDECEA',blue:'#3A72D4',red:'#D6304F',bg:'#F4F4F5',surface:'#FFFFFF',surface2:'#FAFAFA',ink:'#1C1C1E',ink2:'#66666B',ink3:'#A1A1A6',line:'#E5E5E8',line2:'#F0F0F2',tealText:'#B83A2A',shadow:'0 1px 3px rgba(28,28,30,0.07)',a:'1F',soft:'59'},
+dark:{mode:'Dark',teal:'#F27A6C',tealD:'#D9584A',tealSoft:'#3A2421',blue:'#5C8CE8',red:'#FF6F8A',bg:'#121214',surface:'#1E1E20',surface2:'#262629',ink:'#F2F2F4',ink2:'#A5A5AB',ink3:'#74747A',line:'#333337',line2:'#2A2A2D',tealText:'#F27A6C',shadow:'0 1px 3px rgba(0,0,0,0.35)',a:'2E',soft:'4D'}};
+const I={food:'M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10.5V21M17 21V3c-2 0-3.5 2.5-3.5 6s1.5 4 3.5 4',spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',pie:'M11 3.5v9h9A8.5 8.5 0 1 1 11 3.5zM14 3.6A8.5 8.5 0 0 1 20.4 10H14z',wallet:'M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const ML=['S','O','N','D','J','F','M','A','M','J','J','A'];
+const MN=['September 2025','October 2025','November 2025','December 2025','January 2026','February 2026','March 2026','April 2026','May 2026','June 2026','July 2026','August 2026'];
+const MS=['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+const M=(v)=>'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const M0=(v)=>'$'+Math.round(v).toLocaleString('en-US');
+const FOOD=[486.2,512.9,538.4,641.7,472.3,455.8,509.6,498.1,534.0,489.25,489.6,548.3];
+const FREE=[0,450,0,800,120,0,650,300,0,540,900,120];
+const H=120;
+const tabs=(t,a)=>[['Daily','list'],['Stats','pie'],['Accounts','wallet'],['More','grid']].map(([n,i])=>({n,icon:I[i],c:n===a?t.tealText:t.ink2,w:n===a?600:500}));
+class Component extends DCLogic {
+renderVals() {
+const v=[];
+['light','dark'].forEach(m=>{const t=T[m];
+[{k:'food',sel:11,l:'Food & Drink · August'},{k:'food',sel:9,l:'Food & Drink · moved to June'},{k:'free',sel:11,l:'Income · Freelance · August'}].forEach(cfg=>{
+const isFood=cfg.k==='food',vals=isFood?FOOD:FREE,max=isFood?700:1000,cap=isFood?600:0,col=isFood?t.teal:t.blue,s=cfg.sel;
+const cur=vals[s],prev=vals[s-1];
+const pct=prev?Math.round((cur-prev)/prev*1000)/10:0;
+const delta=(pct>=0?'▲ ':'▼ ')+Math.abs(pct)+'% vs '+MS[s-1];
+const bars=vals.map((x,i)=>{const sel=i===s,over=cap&&x>cap;return{h:(x?Math.max(x/max*H,3):2).toFixed(1)+'px',c:over?(sel?t.red:t.red+t.soft):(sel?col:(x?col+t.soft:t.line)),sel,short:M0(x),l:ML[i],lc:sel?t.ink:t.ink2,lw:sel?650:400,aria:MN[i]+', '+M(x)+(over?', over cap':'')};});
+const avg=vals.reduce((a,b)=>a+b,0)/12;
+const hi=Math.max(...vals),lo=Math.min(...vals);
+const split=isFood?(s===11?[['Groceries',312.8],['Restaurants',171.6],['Coffee',63.9]]:[['Groceries',268.4],['Restaurants',162.35],['Coffee',58.5]]).map(([n,a],i)=>({n,amt:M(a),w:(a/cur*100).toFixed(1)+'%',c:[t.teal,t.tealD,t.teal+'80'][i]})):[];
+const tx=isFood?(s===11?[['14','Fri','Blue Bottle Coffee','Coffee · Amex Gold',6.8],['12','Wed',"Trader Joe's",'Groceries · Amex Gold',68.42],['09','Sun','Sweetgreen','Restaurants · Amex Gold',24.6],['07','Fri','Whole Foods Market','Groceries · Amex Gold',92.15]]:[['28','Sun',"Trader Joe's",'Groceries · Amex Gold',54.3],['24','Wed','Blue Bottle Coffee','Coffee · Amex Gold',6.5],['21','Sun','Nopa','Restaurants · Amex Gold',86],['18','Thu','Whole Foods Market','Groceries · Amex Gold',71.9]]):[['12','Wed','Freelance invoice #24','Freelance · Chase 4412',120]];
+v.push({...t,label:t.mode+' · '+cfg.l,cat:isFood?'Food & Drink':'Freelance',icon:isFood?I.food:I.spark,col,tint:col+t.a,
+monthName:MN[s],atEnd:s===11,nextC:s===11?t.ink3:t.ink,
+eyebrow:(isFood?'Spent in ':'Earned in ')+MS[s],amt:M(cur),amtC:isFood?t.ink:t.blue,delta,
+sub:isFood?'Cap $600 · '+(cur<=cap?M(cap-cur)+' left':'over by '+M(cur-cap)):'Average month '+M(avg),
+hasCap:!!cap,capY:(cap/max*H+16).toFixed(1)+'px',capLY:(cap/max*H+19).toFixed(1)+'px',bars,
+chartAria:(isFood?'Food and Drink spending':'Freelance income')+' per month, September 2025 to August 2026. Selected '+MN[s]+' '+M(cur)+'.',
+avg:M0(avg),high:M0(hi),low:M0(lo),hasSplit:isFood,split,
+txTitle:'Transactions · '+(isFood?(s===11?14:11):1),txHint:'in '+MS[s],
+tx:tx.map(([d,w,n,meta,a])=>({d,w,n,meta,amt:(isFood?'−':'+')+M(a),ac:isFood?t.ink:t.blue})),tabs:tabs(t,'Stats')});
+});});
+return {v};
+}
+}
+</script>
+</body>
+</html>

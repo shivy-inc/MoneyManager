@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Work Sans',sans-serif}
+a{color:#007A70}a:hover{color:#006B63}
+button{font-family:inherit;cursor:pointer}
+.ph-light::placeholder{color:#5D6E6D}.ph-dark::placeholder{color:#9BADAB}
+</style>
+</helmet>
+<div style="width: 1640px; height: 2160px; box-sizing: border-box; padding: 40px; background: #ECEAE9; font-family: 'Work Sans', sans-serif; color: #141E1D; display: flex; flex-direction: column; gap: 28px; font-variant-numeric: tabular-nums">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h1 style="margin: 0; font-size: 27px; font-weight: 650; letter-spacing: -0.02em">Money Manager · components</h1>
+<span style="font-size: 13px; color: #3B4A49">Names match src/theme/tokens.ts · Work Sans 400–700 · tabular figures</span>
+</div>
+<div style="display: flex; gap: 40px">
+<sc-for list="{{v}}" as="p" hint-placeholder-count="2">
+<div style="width: 760px; box-sizing: border-box; border-radius: 20px; background: {{p.bg}}; color: {{p.ink}}; padding: 24px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 0 0 1px {{p.line}}">
+<div style="font-size: 15px; font-weight: 600">{{p.mode}}</div>
+<div style="display: flex; gap: 24px; align-items: flex-start">
+<div style="width: 344px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Button · default / pressed (scale 0.97) / disabled</span>
+<sc-for list="{{p.btns}}" as="b" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{b.cells}}" as="c" hint-placeholder-count="3">
+<button style="height: 44px; border-radius: 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: 600; transform: {{c.tf}}">{{b.n}}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Card · card with eyebrow</span>
+<div style="display: flex; gap: 10px">
+<div style="flex: 1; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 650">Card title</span><span style="font-size: 11px; color: {{p.ink2}}">radius xl 14 · one soft shadow</span></div>
+<div style="flex: 1; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Net worth</span><span style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em">$22,143.78</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Section header with hint</span>
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px"><span style="font-size: 15px; font-weight: 600">Category caps</span><span style="font-size: 11px; color: {{p.ink2}}">Monthly</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Chip on / off · segmented · switch · stepper</span>
+<div style="display: flex; gap: 8px">
+<button aria-pressed="true" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.chipOnBd}}; background: {{p.chipOnBg}}; color: {{p.ink}}; display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{p.teal}}"></span>Food &amp; Drink</button>
+<button aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.line}}; background: transparent; color: {{p.ink2}}; display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 999px; background: {{p.ink3}}"></span>Housing</button>
+</div>
+<div role="group" aria-label="Period" style="height: 44px; box-sizing: border-box; padding: 3px; display: flex; gap: 3px; background: {{p.line2}}; border-radius: 10px">
+<button aria-pressed="true" style="flex: 1; border: 0; border-radius: 8px; background: {{p.surface}}; box-shadow: {{p.shadow}}; color: {{p.ink}}; font-size: 13px; font-weight: 600">Expense</button>
+<button aria-pressed="false" style="flex: 1; border: 0; border-radius: 8px; background: transparent; color: {{p.ink2}}; font-size: 13px; font-weight: 600">Income</button>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<button role="switch" aria-checked="true" aria-label="Switch on" style="width: 51px; height: 31px; border: 0; border-radius: 999px; padding: 2px; background: {{p.primary}}; display: flex; justify-content: flex-end"><span style="width: 27px; height: 27px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+<button role="switch" aria-checked="false" aria-label="Switch off" style="width: 51px; height: 31px; border: 0; border-radius: 999px; padding: 2px; background: {{p.line}}; display: flex; justify-content: flex-start"><span style="width: 27px; height: 27px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+<div style="display: flex; align-items: center; border: 1px solid {{p.line}}; border-radius: 8px; overflow: hidden; background: {{p.surface}}">
+<button aria-label="Decrease" style="width: 44px; height: 44px; border: 0; background: {{p.surface2}}; color: {{p.ink}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<span style="width: 40px; text-align: center; font-size: 13px; font-weight: 650">2</span>
+<button aria-label="Increase" style="width: 44px; height: 44px; border: 0; background: {{p.surface2}}; color: {{p.ink}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Fields · text, amount, date, select, search</span>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: {{p.ink2}}">Description</span><input class="{{p.ph}}" placeholder="Coffee with Dana" style="height: 44px; box-sizing: border-box; border: 1px solid {{p.line}}; border-radius: 10px; padding: 0 12px; background: {{p.surface}}; outline: 0; font-family: 'Work Sans', sans-serif; font-size: 13px; font-weight: 500; color: {{p.ink}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: {{p.ink2}}">Amount · focused</span><span style="height: 56px; box-sizing: border-box; border: 1.5px solid {{p.teal}}; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; gap: 4px; background: {{p.surface}}"><span style="font-size: 19px; font-weight: 650; color: {{p.ink2}}">$</span><input aria-label="Amount" value="68.42" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: 'Work Sans', sans-serif; font-size: 19px; font-weight: 650; color: {{p.ink}}"></span></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: {{p.ink2}}">Date</span><button style="height: 44px; border: 1px solid {{p.line}}; border-radius: 10px; padding: 0 12px; background: {{p.surface}}; color: {{p.ink}}; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.ink2}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"></path></svg>Aug 14, 2026</button></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: {{p.ink2}}">Account</span><button style="height: 44px; border: 1px solid {{p.line}}; border-radius: 10px; padding: 0 10px 0 12px; background: {{p.surface}}; color: {{p.ink}}; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 500">Amex Gold<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{p.ink2}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; box-sizing: border-box; background: {{p.surface}}; border: 1px solid {{p.line}}; border-radius: 10px; color: {{p.ink2}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg><input class="{{p.ph}}" aria-label="Search" placeholder="Search transactions" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: 'Work Sans', sans-serif; font-size: 13px; font-weight: 500; color: {{p.ink}}"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Toast with action</span>
+<div role="status" style="min-height: 52px; box-sizing: border-box; padding: 4px 4px 4px 14px; border-radius: 10px; background: {{p.toastBg}}; color: {{p.toastFg}}; display: flex; align-items: center; gap: 10px"><span style="flex: 1; font-size: 13px; font-weight: 500">Transaction deleted</span><button style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {{p.toastAction}}; font-size: 13px; font-weight: 650">Undo</button></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">FAB · spinner</span>
+<div style="display: flex; align-items: center; gap: 24px">
+<button aria-label="New transaction" style="width: 56px; height: 56px; border-radius: 999px; border: 0; background: {{p.primary}}; color: {{p.onPrimary}}; box-shadow: 0 4px 12px rgba(0,0,0,0.18); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<svg width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="Loading"><circle cx="14" cy="14" r="11" fill="none" stroke="{{p.line}}" stroke-width="3"></circle><path d="M14 3a11 11 0 0 1 11 11" fill="none" stroke="{{p.teal}}" stroke-width="3" stroke-linecap="round"></path></svg>
+<span style="font-size: 11px; color: {{p.ink2}}">Spinner 28 · 3px stroke · rotates 0.8s linear</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Empty state</span>
+<div style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<span style="width: 48px; height: 48px; border-radius: 999px; background: {{p.tealSoft}}; color: {{p.tealText}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01"></path></svg></span>
+<span style="font-size: 15px; font-weight: 600">Nothing logged yet</span>
+<span style="font-size: 13px; color: {{p.ink2}}">Icon, title, one line, one action.</span>
+</div>
+</div>
+</div>
+<div style="width: 344px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Day header · row comfortable 13×12 · row compact 9×12</span>
+<div style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: {{p.surface2}}"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 15px; font-weight: 650">12</span><span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Wed · Aug</span></div><div style="display: flex; gap: 10px; font-size: 11.5px; font-weight: 600"><span style="color: {{p.blue}}">+$120.00</span><span style="color: {{p.ink2}}">−$68.42</span></div></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 13px 12px; border-top: 1px solid {{p.line2}}"><div style="width: 36px; height: 36px; border-radius: 10px; background: {{p.tealTint}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{p.teal}}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"></path></svg></div><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 500">Freelance invoice #24</span><span style="font-size: 11px; color: {{p.ink2}}">Freelance · Chase 4412</span></div><span style="font-size: 13px; font-weight: 650; color: {{p.blue}}">+$120.00</span></div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid {{p.line2}}"><div style="width: 28px; height: 28px; border-radius: 8px; background: {{p.tealTint}}; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{p.teal}}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.3 11h10l2.2-8H6.4M9 20h.01M17 20h.01"></path></svg></div><div style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">Trader Joe's</span><span style="font-size: 11px; color: {{p.ink2}}">Groceries · Amex Gold</span></div><span style="font-size: 13px; font-weight: 650">−$68.42</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Month grid cell · default, today, selected, has data</span>
+<div style="display: flex; gap: 12px; background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 10px">
+<sc-for list="{{p.cells}}" as="c" hint-placeholder-count="4">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 50px; height: 50px; box-sizing: border-box; border-radius: 8px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; padding-top: 4px; display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="width: 24px; height: 18px; border-radius: 999px; background: {{c.nbg}}; color: {{c.nfg}}; font-size: 12px; font-weight: {{c.nw}}; display: flex; align-items: center; justify-content: center">{{c.n}}</span><span style="height: 11px; font-size: 9.5px; font-weight: 600; color: {{p.blue}}">{{c.inc}}</span><span style="height: 11px; font-size: 9.5px; color: {{p.ink2}}">{{c.exp}}</span></div>
+<span style="font-size: 11px; color: {{p.ink2}}">{{c.l}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Donut · budget bar (ok / near / over) · trend</span>
+<div style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 16px">
+<svg width="88" height="88" viewBox="0 0 88 88" role="img" aria-label="Donut chart sample"><circle cx="44" cy="44" r="36" fill="none" stroke="{{p.line2}}" stroke-width="12"></circle><circle cx="44" cy="44" r="36" fill="none" stroke="{{p.violet}}" stroke-width="12" stroke-dasharray="142.8 226.2" stroke-dashoffset="0" transform="rotate(-90 44 44)"></circle><circle cx="44" cy="44" r="36" fill="none" stroke="{{p.teal}}" stroke-width="12" stroke-dasharray="49.4 226.2" stroke-dashoffset="-144.8" transform="rotate(-90 44 44)"></circle><circle cx="44" cy="44" r="36" fill="none" stroke="{{p.blue}}" stroke-width="12" stroke-dasharray="17.9 226.2" stroke-dashoffset="-196.2" transform="rotate(-90 44 44)"></circle><circle cx="44" cy="44" r="36" fill="none" stroke="{{p.amber}}" stroke-width="12" stroke-dasharray="7.6 226.2" stroke-dashoffset="-216.1" transform="rotate(-90 44 44)"></circle></svg>
+<span style="font-size: 11px; line-height: 1.5; color: {{p.ink2}}">Ring 12–18pt · 2pt gap between slices · starts at 12 o'clock · legend: dot, name, amount, %</span>
+</div>
+<sc-for list="{{p.bars}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 5px"><div style="display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600"><span>{{b.n}}</span><span style="color: {{b.sc}}">{{b.s}}</span></div><div style="height: 8px; border-radius: 999px; background: {{p.line2}}; overflow: hidden"><div style="width: {{b.w}}; height: 8px; border-radius: 999px; background: {{b.c}}"></div></div></div>
+</sc-for>
+<svg width="316" height="70" viewBox="0 0 316 70" role="img" aria-label="Trend chart sample"><line x1="0" y1="62" x2="316" y2="62" stroke="{{p.line}}" stroke-width="1"></line><path d="M2 54 C40 50 60 52 90 44 S150 38 180 30 S250 20 312 8 L312 62 L2 62 Z" fill="{{p.areaFill}}"></path><path d="M2 54 C40 50 60 52 90 44 S150 38 180 30 S250 20 312 8" fill="none" stroke="{{p.teal}}" stroke-width="2.25" stroke-linecap="round"></path><circle cx="311" cy="8.5" r="4" fill="{{p.surface}}" stroke="{{p.teal}}" stroke-width="2.25"></circle></svg>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Bottom sheet select · amount prompt</span>
+<div style="background: {{p.scrim}}; border-radius: 14px; padding: 18px 0 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden">
+<div role="dialog" aria-label="Account" style="background: {{p.surface}}; border-radius: 14px 14px 0 0; padding: 8px 0 10px; display: flex; flex-direction: column">
+<div style="width: 36px; height: 4px; border-radius: 999px; background: {{p.line}}; align-self: center"></div>
+<span style="font-size: 15px; font-weight: 600; padding: 10px 16px 6px">Account</span>
+<sc-for list="{{p.accts}}" as="a" hint-placeholder-count="4">
+<button role="option" aria-selected="{{a.sel}}" style="min-height: 44px; border: 0; background: {{a.bg}}; color: {{p.ink}}; text-align: left; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 13px; font-weight: 500">{{a.n}}<sc-if value="{{a.sel}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{p.tealText}}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></button>
+</sc-for>
+</div>
+</div>
+<div role="dialog" aria-label="Amount prompt" style="background: {{p.surface}}; border-radius: 14px; box-shadow: {{p.shadow}}; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">Transport cap</span>
+<span style="height: 52px; box-sizing: border-box; border: 1.5px solid {{p.teal}}; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; gap: 4px"><span style="font-size: 19px; font-weight: 650; color: {{p.ink2}}">$</span><span style="font-size: 19px; font-weight: 650">288</span></span>
+<div style="display: flex; gap: 10px"><button style="flex: 1; height: 44px; border: 0; border-radius: 10px; background: transparent; color: {{p.ink}}; font-size: 13px; font-weight: 600">Cancel</button><button style="flex: 1.6; height: 44px; border: 0; border-radius: 10px; background: {{p.primary}}; color: {{p.onPrimary}}; font-size: 13px; font-weight: 600">Save</button></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink2}}">Tab bar · 49 + 34 safe area</span>
+<nav aria-label="Tabs sample" style="height: 56px; background: {{p.surface}}; border-top: 1px solid {{p.line}}; border-radius: 0 0 14px 14px; display: flex">
+<sc-for list="{{p.tabs}}" as="tb" hint-placeholder-count="5">
+<button style="flex: 1; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{tb.c}}; font-size: 9.5px; font-weight: {{tb.w}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tb.icon}}"></path></svg><span>{{tb.n}}</span></button>
+</sc-for>
+</nav>
+</div>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+<section style="background: #FFFFFF; border-radius: 20px; padding: 24px 28px; box-shadow: 0 0 0 1px #E2E8E8; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -0.01em">Palette · coral scheme</h2><span style="font-size: 13px; color: #5D6E6D">Coral re-skin: values change, names stay so tokens.ts maps 1:1. Every text pair checked for AA.</span></div>
+<div style="display: grid; grid-template-columns: 150px 150px 150px minmax(0, 1fr); font-size: 13px">
+<span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5D6E6D; padding: 6px 0">Token</span><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5D6E6D; padding: 6px 0">Light</span><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5D6E6D; padding: 6px 0">Dark</span><span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #5D6E6D; padding: 6px 0">Why</span>
+<sc-for list="{{tokens}}" as="k" hint-placeholder-count="10">
+<span style="padding: 7px 0; border-top: 1px solid #EFF3F3; font-weight: 600">{{k.n}}</span>
+<span style="padding: 7px 0; border-top: 1px solid #EFF3F3; display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{k.l}}; box-shadow: 0 0 0 1px #E2E8E8"></span>{{k.l}}</span>
+<span style="padding: 7px 0; border-top: 1px solid #EFF3F3; display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{k.d}}; box-shadow: 0 0 0 1px #E2E8E8"></span>{{k.d}}</span>
+<span style="padding: 7px 0; border-top: 1px solid #EFF3F3; color: #5D6E6D">{{k.why}}</span>
+</sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":2160}}'>
+const T={light:{mode:'Light',teal:'#00A99D',tealSoft:'#E6F7F5',blue:'#3A72D4',violet:'#7E6BD4',slate:'#6B8080',amber:'#F2A73B',red:'#E04E3C',redSoft:'#FCEAE7',bg:'#F3F6F6',surface:'#FFFFFF',surface2:'#FAFCFC',ink:'#141E1D',ink2:'#5D6E6D',ink3:'#8FA09F',line:'#E2E8E8',line2:'#EFF3F3',tealText:'#007A70',redText:'#C23B2B',amberText:'#8F5A00',primary:'#00847A',onPrimary:'#FFFFFF',toastBg:'#141E1D',toastFg:'#F3F6F6',toastAction:'#22C1B3',scrim:'rgba(20,30,29,0.42)',shadow:'0 1px 3px rgba(20,30,29,0.07)',a:'1F'},
+dark:{mode:'Dark',teal:'#22C1B3',tealSoft:'#12302E',blue:'#5C8CE8',violet:'#9C8BE6',slate:'#8AA1A0',amber:'#F5B559',red:'#F2705C',redSoft:'#3A1F1B',bg:'#0D1312',surface:'#18201F',surface2:'#1E2726',ink:'#E9F0EF',ink2:'#9BADAB',ink3:'#6E8180',line:'#293433',line2:'#212B2A',tealText:'#22C1B3',redText:'#F2705C',amberText:'#F5B559',primary:'#22C1B3',onPrimary:'#06201D',toastBg:'#E9F0EF',toastFg:'#141E1D',toastAction:'#006B63',scrim:'rgba(0,0,0,0.6)',shadow:'0 1px 3px rgba(0,0,0,0.35)',a:'2E'}};
+const I={list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',pie:'M11 3.5v9h9A8.5 8.5 0 1 1 11 3.5zM14 3.6A8.5 8.5 0 0 1 20.4 10H14z',wallet:'M19 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5V18a2 2 0 0 0 2 2h13.5a.5.5 0 0 0 .5-.5V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2M16 14h.01',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const TOK=[['tealText','#007A70','#22C1B3','Teal text and icons on surfaces and tealSoft (teal is 2.9:1 on white)'],['redText','#C23B2B','#F2705C','Over-cap labels, destructive text (red is 3.9:1 on white)'],['amberText','#8F5A00','#F5B559','Near-cap labels; amber stays for bars and dots only'],['primary','#00847A','#22C1B3','Filled buttons, FAB, switch on, today: tealD in light, teal in dark'],['onPrimary','#FFFFFF','#06201D','Text and icons on primary (4.6:1 and 7.5:1)'],['danger','#C23B2B','#F2705C','Filled destructive confirm button'],['onDanger','#FFFFFF','#2A0E09','Text on danger'],['scrim','rgba(20,30,29,0.42)','rgba(0,0,0,0.60)','Behind bottom sheets and dialogs; no blur'],['toastBg / toastFg','#141E1D / #F3F6F6','#E9F0EF / #141E1D','Inverse surface (aliases of ink and bg)'],['toastAction','#22C1B3','#006B63','Undo and other toast actions'],['tintAlpha','1F (12%)','2E (18%)','Icon tile = accent + alpha suffix (8-digit hex, no color-mix)']];
+Object.assign(T.light,{teal:'#EE6352',tealD:'#D04533',tealSoft:'#FDECEA',blue:'#3A72D4',blueSoft:'#E8EFFB',red:'#D6304F',redSoft:'#FBE7EC',slate:'#7A7A82',bg:'#F4F4F5',surface:'#FFFFFF',surface2:'#FAFAFA',ink:'#1C1C1E',ink2:'#66666B',ink3:'#A1A1A6',line:'#E5E5E8',line2:'#F0F0F2',tealText:'#B83A2A',redText:'#B0213F',primary:'#D04533',onPrimary:'#FFFFFF',danger:'#B0213F',onDanger:'#FFFFFF',toastBg:'#1C1C1E',toastFg:'#F4F4F5',toastAction:'#F27A6C',scrim:'rgba(28,28,30,0.42)',shadow:'0 1px 3px rgba(28,28,30,0.07)'});
+Object.assign(T.dark,{teal:'#F27A6C',tealD:'#D9584A',tealSoft:'#3A2421',blue:'#5C8CE8',blueSoft:'#182740',red:'#FF6F8A',redSoft:'#3D1C25',slate:'#8E8E96',bg:'#121214',surface:'#1E1E20',surface2:'#262629',ink:'#F2F2F4',ink2:'#A5A5AB',ink3:'#74747A',line:'#333337',line2:'#2A2A2D',tealText:'#F27A6C',redText:'#FF6F8A',primary:'#F27A6C',onPrimary:'#2A0E09',danger:'#FF6F8A',onDanger:'#2A0E09',toastBg:'#F2F2F4',toastFg:'#1C1C1E',toastAction:'#9E3022',scrim:'rgba(0,0,0,0.6)',shadow:'0 1px 3px rgba(0,0,0,0.35)'});
+TOK.length=0;TOK.push(['teal (brand)','#EE6352','#F27A6C','Value swap: coral accent for bars, donut, focus rings, chips. Name kept for tokens.ts'],['tealD','#D04533','#D9584A','Deep coral; pressed and secondary chart tone'],['tealSoft','#FDECEA','#3A2421','Selected rows, today, soft badges'],['tealText (new)','#B83A2A','#F27A6C','Coral text on surfaces and tealSoft (coral itself is 3.2:1 on white)'],['blue → income','#3A72D4','#5C8CE8','Existing token, now carries income amounts and upward deltas'],['red','#D6304F','#FF6F8A','Shifted to crimson so overspend reads apart from the coral brand'],['redText (new)','#B0213F','#FF6F8A','Over-cap labels and destructive text at small sizes'],['primary / onPrimary (new)','#D04533','#F27A6C','Filled buttons, FAB, switch, today; on-colour #FFFFFF / #2A0E09 (4.6:1, 6.9:1)'],['danger / onDanger (new)','#B0213F','#FF6F8A','Filled destructive confirm; on-colour #FFFFFF / #2A0E09'],['neutrals','#F4F4F5','#121214','bg; surface #FFFFFF / #1E1E20; ink #1C1C1E / #F2F2F4; ink2 #66666B / #A5A5AB; line #E5E5E8 / #333337'],['scrim · toast (new)','#1C1C1E','#F2F2F4','Toast is an inverse surface; action #F27A6C / #9E3022; scrim 42% / 60% black, no blur']);
+class Component extends DCLogic {
+renderVals() {
+const v=['light','dark'].map(m=>{const t=T[m];
+const btns=[['Primary',t.primary,t.onPrimary,'transparent'],['Secondary',t.surface,t.tealText,t.line],['Ghost','transparent',t.ink,'transparent'],['Danger',t.redSoft,t.redText,'transparent']].map(([n,bg,fg,bd])=>({n,cells:[{bg,fg,bd,tf:'none'},{bg,fg,bd,tf:'scale(0.97)'},{bg:n==='Ghost'?'transparent':t.line2,fg:t.ink3,bd:n==='Secondary'?t.line2:'transparent',tf:'none'}]}));
+const cells=[{l:'Default',n:'9',inc:'',exp:'',bg:'transparent',bd:'transparent',nbg:'transparent',nfg:t.ink,nw:500},{l:'Today',n:'14',inc:'',exp:'−32',bg:'transparent',bd:'transparent',nbg:t.primary,nfg:t.onPrimary,nw:650},{l:'Selected',n:'12',inc:'+120',exp:'−68',bg:t.tealSoft,bd:t.teal,nbg:'transparent',nfg:t.ink,nw:650},{l:'Has data',n:'1',inc:'+3.0k',exp:'−1.5k',bg:'transparent',bd:'transparent',nbg:'transparent',nfg:t.ink,nw:500}];
+const bars=[{n:'Transport',s:'$212 / $288 · 74%',w:'74%',c:t.blue,sc:t.ink2},{n:'Food & Drink',s:'Near cap · 91%',w:'91%',c:t.amber,sc:t.amberText},{n:'Housing',s:'Over by $96.20',w:'100%',c:t.red,sc:t.redText}];
+const accts=['Chase 4412','Amex Gold','Cash','Savings'].map(n=>({n,sel:n==='Amex Gold',bg:n==='Amex Gold'?t.tealSoft:'transparent'}));
+const tabs=[['Daily','list'],['Stats','pie'],['Accounts','wallet'],['More','grid']].map(([n,i])=>({n,icon:I[i],c:n==='Daily'?t.tealText:t.ink2,w:n==='Daily'?600:500}));
+return {...t,btns,cells,bars,accts,tabs,chipOnBg:t.teal+t.a,chipOnBd:t.teal+'59',tealTint:t.teal+t.a,areaFill:t.teal+(m==='light'?'1A':'26'),ph:'ph-'+m};});
+const tokens=TOK.map(([n,l,d,why])=>({n,l:l.split(' ')[0],d:d.split(' ')[0],why:(l.includes('/')||l.includes('%'))?why+' · light '+l+' · dark '+d:why}));
+return {v,tokens};
+}
+}
+</script>
+</body>
+</html>
