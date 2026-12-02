@@ -33,18 +33,14 @@ export function TxRow({
   const meta = isTransfer
     ? `${acc} → ${to}`
     : `${parent ? `${parent.name} › ` : ''}${cat?.name ?? '—'} · ${acc}`;
-  const amt =
-    tx.type === 'income'
-      ? formatMoney(tx.amountMinor, {signed: true})
-      : tx.type === 'expense'
-      ? formatMoney(-tx.amountMinor)
-      : formatMoney(tx.amountMinor);
+  // No +/- prefix: colour carries the direction (blue = received, red = spent).
+  const amt = formatMoney(tx.amountMinor);
   const amtColor =
     tx.type === 'income'
       ? t.colors.blue
       : isTransfer
       ? t.colors.ink3
-      : t.colors.ink;
+      : t.colors.redText;
   return (
     <Pressable
       accessibilityRole="button"

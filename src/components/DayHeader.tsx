@@ -28,12 +28,12 @@ export function DayHeader({
       <View style={{flexDirection: 'row', gap: 10}}>
         {income > 0 ? (
           <Text variant="caption" color="blue">
-            {formatMoney(income, {signed: true})}
+            {formatMoney(income)}
           </Text>
         ) : null}
         {expense > 0 ? (
-          <Text variant="caption" color="ink2">
-            {formatMoney(-expense)}
+          <Text variant="caption" color="redText">
+            {formatMoney(expense)}
           </Text>
         ) : null}
       </View>

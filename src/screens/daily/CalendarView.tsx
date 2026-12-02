@@ -90,12 +90,12 @@ function CalendarMonth({month}: {month: string}): React.JSX.Element {
                   </Text>
                   {tot?.income ? (
                     <Text variant="micro" color="blue" numberOfLines={1}>
-                      +{formatCompact(tot.income)}
+                      {formatCompact(tot.income)}
                     </Text>
                   ) : null}
                   {tot?.expense ? (
-                    <Text variant="micro" color="ink2" numberOfLines={1}>
-                      −{formatCompact(tot.expense)}
+                    <Text variant="micro" color="redText" numberOfLines={1}>
+                      {formatCompact(tot.expense)}
                     </Text>
                   ) : null}
                 </Pressable>

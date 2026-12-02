@@ -159,7 +159,7 @@ describe('screens render with data', () => {
     useUi.setState({view: 'calendar'});
     const {text} = await render(<S.DailyScreen />);
     expect(text).toContain('Sun');
-    expect(text).toContain('+3k');
+    expect(text).toContain('3k');
   });
 
   it('Stats expense: caps over / near / under', async () => {
