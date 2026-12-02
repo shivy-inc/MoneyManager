@@ -24,7 +24,7 @@ import {useData} from '~/stores/data';
 export function ImportExportScreen(): React.JSX.Element {
   const t = useTheme();
   const toast = useToast();
-  const {transactions, reload} = useData();
+  const {transactions, reload, resetAll} = useData();
   const [parsed, setParsed] = useState<ParsedImport | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -90,6 +90,35 @@ export function ImportExportScreen(): React.JSX.Element {
           text: 'Replace all',
           style: 'destructive',
           onPress: () => run('replace'),
+        },
+      ],
+    );
+
+  const confirmReset = () =>
+    Alert.alert(
+      'Reset all data?',
+      'This deletes every transaction, category, account and setting on this device. You can undo right after.',
+      [
+        {text: 'Cancel', style: 'cancel'},
+        {
+          text: 'Reset all data',
+          style: 'destructive',
+          onPress: () =>
+            guard(async () => {
+              const before = await snapshotJson();
+              await resetAll();
+              toast({
+                message: 'All data deleted',
+                action: 'Undo',
+                durationMs: 8000,
+                onAction: () => {
+                  guard(async () => {
+                    await restoreSnapshot(before);
+                    await reload();
+                  });
+                },
+              });
+            }),
         },
       ],
     );
@@ -233,6 +262,19 @@ export function ImportExportScreen(): React.JSX.Element {
               />
             </>
           )}
+        </Card>
+      </View>
+
+      <View style={{gap: 6}}>
+        <SectionHeader title="Danger zone" />
+        <Card style={{overflow: 'hidden'}}>
+          <ListRow
+            icon="trash"
+            title="Reset all data"
+            subtitle="Export a JSON backup first"
+            destructive
+            onPress={confirmReset}
+          />
         </Card>
       </View>
     </ScrollView>
