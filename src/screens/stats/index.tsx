@@ -103,6 +103,37 @@ function StatsPage({
   const prevTotal = tab === 'expense' ? prevTot.expense : prevTot.income;
   const colorOf = (_r: RollupRow, i: number) => rankColor(i, tab === 'income');
 
+  // Slices under 5% are merged into a single "Other" segment in the chart (the list keeps them all).
+  const donutSegments = useMemo(() => {
+    const big = rows.map((r, i) => ({r, i})).filter(({r}) => r.share >= 0.05);
+    const small = rows.filter(r => r.share < 0.05);
+    const segs = big.map(({r, i}) => ({
+      value: r.totalMinor,
+      color: colorOf(r, i),
+      name: r.name,
+      amount: formatMoney(r.totalMinor),
+    }));
+    if (small.length > 1) {
+      const sum = small.reduce((a, r) => a + r.totalMinor, 0);
+      segs.push({
+        value: sum,
+        color: t.colors.slate,
+        name: `Other (${small.length})`,
+        amount: formatMoney(sum),
+      });
+    } else if (small.length === 1) {
+      const i = rows.indexOf(small[0]);
+      segs.push({
+        value: small[0].totalMinor,
+        color: colorOf(small[0], i),
+        name: small[0].name,
+        amount: formatMoney(small[0].totalMinor),
+      });
+    }
+    return segs;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, tab, t.colors.slate]);
+
   const top = rows[0];
   const delta = total - prevTotal;
   const insight = top
@@ -162,12 +193,7 @@ function StatsPage({
             <Donut
               label={tab === 'expense' ? 'Spent' : 'Earned'}
               total={formatMoney(total)}
-              segments={rows.map((r, i) => ({
-                value: r.totalMinor,
-                color: colorOf(r, i),
-                name: r.name,
-                amount: formatMoney(r.totalMinor),
-              }))}
+              segments={donutSegments}
             />
           </View>
           <Text
