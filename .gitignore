@@ -99,3 +99,6 @@ money-manager-transactions*.csv
 .env.*
 .bundle/
 *.log
+
+# Private build brief, not part of the repo
+plan.md
