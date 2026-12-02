@@ -204,6 +204,14 @@ export function CategorySheet({
   );
 }
 
+/** Account groups (the account "categories"); accounts sit inside these by kind. */
+const ACCOUNT_GROUPS: {kinds: string[]; title: string; icon: string}[] = [
+  {kinds: ['cash'], title: 'Cash', icon: 'wallet'},
+  {kinds: ['bank', 'savings'], title: 'Bank accounts', icon: 'dollar'},
+  {kinds: ['card'], title: 'Credit cards', icon: 'sheet'},
+  {kinds: ['other'], title: 'Other', icon: 'grid'},
+];
+
 export function AccountSheet({
   visible,
   title,
@@ -220,26 +228,80 @@ export function AccountSheet({
   onSelect: (id: number) => void;
 }): React.JSX.Element {
   const t = useTheme();
+  // Group whose accounts are showing; null = group grid.
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  React.useEffect(() => {
+    if (visible) {
+      setOpenGroup(null);
+    }
+  }, [visible]);
+  const groups = ACCOUNT_GROUPS.map(g => ({
+    ...g,
+    list: accounts.filter(a => g.kinds.includes(a.kind)),
+  })).filter(g => g.list.length > 0);
+  const selected = accounts.find(a => a.id === selectedId);
+  const open = groups.find(g => g.title === openGroup);
+
   return (
     <BottomSheet visible={visible} title={title} onClose={onClose}>
-      <Grid>
-        {accounts.map(a => (
-          <GridCell
-            key={a.id}
-            label={a.name}
-            icon={
-              a.kind === 'cash'
-                ? 'wallet'
-                : a.kind === 'card'
-                ? 'sheet'
-                : 'dollar'
-            }
-            color={a.color ?? t.colors.teal}
-            selected={a.id === selectedId}
-            onPress={() => onSelect(a.id)}
-          />
-        ))}
-      </Grid>
+      {open ? (
+        <>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Back to account groups"
+            onPress={() => setOpenGroup(null)}
+            style={{
+              minHeight: 44,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 12,
+            }}>
+            <Icon
+              name="chevL"
+              size={18}
+              color={t.colors.tealText}
+              strokeWidth={2.25}
+            />
+            <Text variant="bodyStrong" color="tealText">
+              {open.title}
+            </Text>
+          </Pressable>
+          <Grid>
+            {open.list.map(a => (
+              <GridCell
+                key={a.id}
+                label={a.name}
+                icon={open.icon}
+                color={a.color ?? t.colors.teal}
+                selected={a.id === selectedId}
+                onPress={() => onSelect(a.id)}
+              />
+            ))}
+          </Grid>
+        </>
+      ) : (
+        <Grid>
+          {groups.map(g => {
+            const single = g.list.length === 1;
+            return (
+              <GridCell
+                key={g.title}
+                label={g.title}
+                icon={g.icon}
+                color={
+                  single ? g.list[0].color ?? t.colors.teal : t.colors.teal
+                }
+                sub={single ? g.list[0].name : `${g.list.length} accounts`}
+                selected={!!selected && g.kinds.includes(selected.kind)}
+                onPress={() =>
+                  single ? onSelect(g.list[0].id) : setOpenGroup(g.title)
+                }
+              />
+            );
+          })}
+        </Grid>
+      )}
     </BottomSheet>
   );
 }

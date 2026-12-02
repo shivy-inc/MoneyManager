@@ -198,12 +198,24 @@ export function AccountsScreen(): React.JSX.Element {
             onChangeText={setName}
             placeholder="e.g. HDFC savings"
           />
+          <Text variant="caption" color="ink2">
+            Group
+          </Text>
           <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
-            {(['cash', 'bank', 'card', 'savings', 'other'] as const).map(k => (
+            {(
+              [
+                ['cash', 'Cash'],
+                ['bank', 'Bank accounts'],
+                ['card', 'Credit cards'],
+                ['other', 'Other'],
+              ] as const
+            ).map(([k, label]) => (
               <Pressable
                 key={k}
                 accessibilityRole="button"
-                accessibilityState={{selected: kind === k}}
+                accessibilityState={{
+                  selected: kind === k || (k === 'bank' && kind === 'savings'),
+                }}
                 onPress={() => setKind(k)}
                 style={{
                   minHeight: 40,
@@ -216,7 +228,7 @@ export function AccountsScreen(): React.JSX.Element {
                   borderColor: kind === k ? t.colors.teal : t.colors.line,
                 }}>
                 <Text variant="callout" color={kind === k ? 'tealText' : 'ink'}>
-                  {k[0].toUpperCase() + k.slice(1)}
+                  {label}
                 </Text>
               </Pressable>
             ))}
