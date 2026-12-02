@@ -1,19 +1,25 @@
-import React, {useState} from 'react';
-import {Pressable, View} from 'react-native';
+import React, {useEffect, useRef} from 'react';
+import {Pressable, ScrollView, View} from 'react-native';
 import Svg, {Circle, Line, Path} from 'react-native-svg';
 import {Text} from './Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {shortMonth} from '~/domain';
+import {formatMoney, shortMonth} from '~/domain';
 import type {TrendPoint} from './TrendBars';
 
-/** 12-month line chart with dashed cap line; tap a point's column to select the month. */
+const COL_W = 64;
+const TOP = 30; // room for the value label above the highest point
+
+/**
+ * Scrollable 12-month line chart: thick line, a value label above every point, month names
+ * below, selected month drawn as a ringed dot. Tap a column to select the month.
+ */
 export function TrendLine({
   data,
   selected,
   onSelect,
   color,
   capMinor,
-  height = 140,
+  height = 150,
 }: {
   data: TrendPoint[];
   selected: string;
@@ -23,23 +29,52 @@ export function TrendLine({
   height?: number;
 }): React.JSX.Element {
   const t = useTheme();
-  const [w, setW] = useState(0);
-  const pad = 8;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const w = COL_W * data.length;
+  const plotH = height - TOP - 12;
   const max = Math.max(1, capMinor ?? 0, ...data.map(d => d.totalMinor));
-  const colW = w / data.length;
-  const x = (i: number) => colW * i + colW / 2;
-  const y = (v: number) => pad + (1 - v / max) * (height - pad * 2);
+  const x = (i: number) => COL_W * i + COL_W / 2;
+  const y = (v: number) => TOP + (1 - v / max) * plotH;
   const line = data
     .map(
       (d, i) =>
         `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(d.totalMinor).toFixed(1)}`,
     )
     .join(' ');
+  const selIdx = Math.max(
+    0,
+    data.findIndex(d => d.month === selected),
+  );
+
+  // keep the selected month in view
+  useEffect(() => {
+    scroll.current?.scrollTo({
+      x: Math.max(0, x(selIdx) - 160),
+      animated: false,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <View>
-      <View style={{height}} onLayout={e => setW(e.nativeEvent.layout.width)}>
-        {w > 0 ? (
+    <ScrollView
+      ref={scroll}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{
+        backgroundColor: t.colors.surface2,
+        borderRadius: t.radii.md,
+      }}>
+      <View style={{width: w, paddingBottom: 8}}>
+        <View style={{height}}>
           <Svg width={w} height={height}>
+            <Line
+              x1={0}
+              x2={w}
+              y1={y(0)}
+              y2={y(0)}
+              stroke={t.colors.line}
+              strokeWidth={1}
+            />
             {capMinor ? (
               <Line
                 x1={0}
@@ -54,56 +89,79 @@ export function TrendLine({
             <Path
               d={line}
               stroke={color}
-              strokeWidth={2.5}
+              strokeWidth={4}
               fill="none"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
-            {data.map((d, i) => (
-              <Circle
+            {data.map((d, i) => {
+              const on = d.month === selected;
+              return (
+                <Circle
+                  key={d.month}
+                  cx={x(i)}
+                  cy={y(d.totalMinor)}
+                  r={on ? 8 : 6}
+                  fill={color}
+                />
+              );
+            })}
+            <Circle
+              cx={x(selIdx)}
+              cy={y(data[selIdx]?.totalMinor ?? 0)}
+              r={3.5}
+              fill="#FFFFFF"
+            />
+          </Svg>
+          {data.map((d, i) => (
+            <Text
+              key={`l${d.month}`}
+              variant="micro"
+              color={d.month === selected ? 'ink' : 'ink2'}
+              numberOfLines={1}
+              style={{
+                position: 'absolute',
+                left: COL_W * i,
+                width: COL_W,
+                textAlign: 'center',
+                top: Math.max(0, y(d.totalMinor) - 24),
+              }}>
+              {formatMoney(d.totalMinor, {symbol: false})}
+            </Text>
+          ))}
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              flexDirection: 'row',
+            }}>
+            {data.map(d => (
+              <Pressable
                 key={d.month}
-                cx={x(i)}
-                cy={y(d.totalMinor)}
-                r={d.month === selected ? 6 : 3}
-                fill={d.month === selected ? color : t.colors.surface}
-                stroke={color}
-                strokeWidth={2}
+                accessibilityRole="button"
+                accessibilityLabel={`${d.month}, ${d.totalMinor / 100} rupees`}
+                accessibilityState={{selected: d.month === selected}}
+                onPress={() => onSelect(d.month)}
+                style={{width: COL_W}}
               />
             ))}
-          </Svg>
-        ) : null}
-        <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: 0,
-            bottom: 0,
-            flexDirection: 'row',
-          }}>
+          </View>
+        </View>
+        <View style={{flexDirection: 'row', marginTop: 4}}>
           {data.map(d => (
-            <Pressable
+            <Text
               key={d.month}
-              accessibilityRole="button"
-              accessibilityLabel={`${d.month}, ${d.totalMinor / 100} rupees`}
-              accessibilityState={{selected: d.month === selected}}
-              onPress={() => onSelect(d.month)}
-              style={{flex: 1}}
-            />
+              variant="caption"
+              color={d.month === selected ? 'ink' : 'ink2'}
+              style={{width: COL_W, textAlign: 'center'}}>
+              {shortMonth(d.month)}
+            </Text>
           ))}
         </View>
       </View>
-      <View style={{flexDirection: 'row', marginTop: 6}}>
-        {data.map(d => (
-          <Text
-            key={d.month}
-            variant="micro"
-            color={d.month === selected ? 'ink' : 'ink3'}
-            style={{flex: 1, textAlign: 'center'}}>
-            {shortMonth(d.month).slice(0, 1)}
-          </Text>
-        ))}
-      </View>
-    </View>
+    </ScrollView>
   );
 }
