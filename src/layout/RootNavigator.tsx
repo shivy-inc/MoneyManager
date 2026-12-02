@@ -7,6 +7,7 @@ import {
 } from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Icon} from '~/components/Icon';
 import {useTheme} from '~/layout/ThemeProvider';
 import * as S from '~/screens';
@@ -131,6 +132,9 @@ function MoreNav(): React.JSX.Element {
 
 function TabNav(): React.JSX.Element {
   const t = useTheme();
+  // Compact bar: icon and label sizes are unchanged; only the padding around them shrinks.
+  // The home-indicator inset is kept (minus 14pt) so the bar never sits under it.
+  const bottom = Math.max(useSafeAreaInsets().bottom - 14, 0);
   return (
     <Tabs.Navigator
       screenOptions={{
@@ -141,7 +145,11 @@ function TabNav(): React.JSX.Element {
         tabBarStyle: {
           backgroundColor: t.colors.surface,
           borderTopColor: t.colors.line,
+          height: 42 + bottom,
+          paddingTop: 2,
+          paddingBottom: bottom,
         },
+        tabBarItemStyle: {paddingVertical: 0},
       }}>
       <Tabs.Screen
         name="DailyTab"
