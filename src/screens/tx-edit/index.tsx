@@ -439,6 +439,29 @@ export function TxEditScreen(): React.JSX.Element {
             </Text>
           </View>
         </View>
+        {kind !== 'transfer'
+          ? field(
+              'Category',
+              cat?.name ?? '',
+              () => setSheet('cat'),
+              cat ? (
+                <IconTile
+                  icon={cat.icon ?? parent?.icon ?? 'spark'}
+                  color={cat.color ?? t.colors.teal}
+                  size={30}
+                />
+              ) : null,
+              parent ? parent.name : undefined,
+            )
+          : null}
+        {field(
+          kind === 'transfer' ? 'From account' : 'Account',
+          acc?.name ?? '',
+          () => setSheet('acc'),
+        )}
+        {kind === 'transfer'
+          ? field('To account', toAcc?.name ?? '', () => setSheet('to'))
+          : null}
         <View>
           <TextField
             label="Description"
@@ -474,29 +497,6 @@ export function TxEditScreen(): React.JSX.Element {
             </View>
           ) : null}
         </View>
-        {kind !== 'transfer'
-          ? field(
-              'Category',
-              cat?.name ?? '',
-              () => setSheet('cat'),
-              cat ? (
-                <IconTile
-                  icon={cat.icon ?? parent?.icon ?? 'spark'}
-                  color={cat.color ?? t.colors.teal}
-                  size={30}
-                />
-              ) : null,
-              parent ? parent.name : undefined,
-            )
-          : null}
-        {field(
-          kind === 'transfer' ? 'From account' : 'Account',
-          acc?.name ?? '',
-          () => setSheet('acc'),
-        )}
-        {kind === 'transfer'
-          ? field('To account', toAcc?.name ?? '', () => setSheet('to'))
-          : null}
         <TextField
           label="Note (optional)"
           value={note}
