@@ -5,6 +5,7 @@ import {Button} from '~/components/Button';
 import {TextField} from '~/components/TextField';
 import {minorToInput, parseAmount} from '~/domain';
 import {Card} from '~/components/Card';
+import {Icon} from '~/components/Icon';
 import {IconTile} from '~/components/IconTile';
 import {LineChart} from '~/components/LineChart';
 import {Screen} from '~/components/Screen';
@@ -38,6 +39,7 @@ export function AccountsScreen(): React.JSX.Element {
   >('bank');
   const [opening, setOpening] = useState('');
   const [err, setErr] = useState<string | null>(null);
+  const [editMode, setEditMode] = useState(false);
   const openEdit = (id: number | null) => {
     const a = accounts.find(x => x.id === id);
     setName(a?.name ?? '');
@@ -76,9 +78,53 @@ export function AccountsScreen(): React.JSX.Element {
     <Screen>
       <ScrollView
         contentContainerStyle={{padding: 16, gap: 12, paddingBottom: 32}}>
-        <Text variant="title" accessibilityRole="header">
-          Accounts
-        </Text>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+          <Text variant="title" accessibilityRole="header">
+            Accounts
+          </Text>
+          <View style={{flexDirection: 'row'}}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={editMode ? 'Done editing' : 'Edit accounts'}
+              accessibilityState={{selected: editMode}}
+              onPress={() => setEditMode(!editMode)}
+              style={{
+                width: 44,
+                height: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Icon
+                name={editMode ? 'check' : 'pencil'}
+                size={20}
+                color={editMode ? t.colors.tealText : t.colors.ink}
+                strokeWidth={2.25}
+              />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add account"
+              onPress={() => openEdit(null)}
+              style={{
+                width: 44,
+                height: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+              <Icon
+                name="plus"
+                size={22}
+                color={t.colors.ink}
+                strokeWidth={2.25}
+              />
+            </Pressable>
+          </View>
+        </View>
         <Card style={{padding: 16, gap: 6}}>
           <Text
             variant="micro"
@@ -102,11 +148,6 @@ export function AccountsScreen(): React.JSX.Element {
             No accounts yet. Add one to start recording transactions.
           </Text>
         ) : null}
-        <Button
-          label="Add account"
-          kind="secondary"
-          onPress={() => openEdit(null)}
-        />
         {GROUPS.map(g => {
           const list = accounts.filter(
             a => !a.archived && g.kind.includes(a.kind),
@@ -125,6 +166,7 @@ export function AccountsScreen(): React.JSX.Element {
                       key={a.id}
                       accessibilityRole="button"
                       accessibilityLabel={`Edit ${a.name}`}
+                      disabled={!editMode}
                       onPress={() => openEdit(a.id)}
                       style={{
                         flexDirection: 'row',
@@ -146,6 +188,14 @@ export function AccountsScreen(): React.JSX.Element {
                         color={bal < 0 ? 'redText' : 'ink'}>
                         {formatMoney(bal)}
                       </Text>
+                      {editMode ? (
+                        <Icon
+                          name="pencil"
+                          size={18}
+                          color={t.colors.tealText}
+                          strokeWidth={2.25}
+                        />
+                      ) : null}
                     </Pressable>
                   );
                 })}

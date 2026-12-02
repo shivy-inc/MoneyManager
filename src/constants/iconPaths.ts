@@ -42,6 +42,7 @@ export const ICON_PATHS: Record<string, string> = {
   rest: 'M4 14h16M5.5 14a6.5 6.5 0 0 1 13 0M12 5.5v2M3 18h18',
 };
 Object.assign(ICON_PATHS, {
+  pencil: 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4',
   plus: 'M12 5v14M5 12h14',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   chevL: 'M15 6l-6 6 6 6',
