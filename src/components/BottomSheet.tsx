@@ -94,7 +94,6 @@ export function BottomSheet({
           {scroll ? (
             <ScrollView
               alwaysBounceVertical={false}
-              automaticallyAdjustKeyboardInsets
               keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
