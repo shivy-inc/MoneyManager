@@ -6,7 +6,13 @@ import os from 'os';
 import path from 'path';
 import {drizzle} from 'drizzle-orm/better-sqlite3';
 import * as schema from '~/db/schema';
-import {loadAll, resetAll} from '~/api/repo';
+import {
+  deleteCategory,
+  loadAll,
+  rememberUpiPayee,
+  resetAll,
+  saveCategory,
+} from '~/api/repo';
 import {exportCsv} from '~/export/csv';
 import {applyBundle, loadRealbyte, previewBundle} from '~/import/realbyte';
 import {exportJson, parseJson} from '~/import/json';
@@ -199,5 +205,52 @@ realData('own JSON round trip + merge/replace (real data, temp copy)', () => {
     expect((await loadAll(a.db)).transactions).toHaveLength(0);
     const r = await applyBundle(a.exec, bundle);
     expect(r.added.transactions).toBe(3521);
+  });
+});
+
+describe('UPI payee memory', () => {
+  it('is upserted, survives a JSON backup round-trip, and follows category moves', async () => {
+    const {db, exec} = fresh();
+    const food = await saveCategory(db, null, {
+      name: 'Food',
+      type: 'expense',
+      parentId: null,
+      icon: 'food',
+      color: '#111',
+      monthlyCapMinor: null,
+    });
+    const other = await saveCategory(db, null, {
+      name: 'Other',
+      type: 'expense',
+      parentId: null,
+      icon: 'spark',
+      color: '#222',
+      monthlyCapMinor: null,
+    });
+    await rememberUpiPayee(db, ' Shop@OKHDFC ', 'Shop', other);
+    await rememberUpiPayee(db, 'shop@okhdfc', 'Sharma Store', food);
+    let snap = await loadAll(db);
+    expect(snap.upiPayees).toHaveLength(1);
+    expect(snap.upiPayees[0]).toMatchObject({
+      upiId: 'shop@okhdfc',
+      name: 'Sharma Store',
+      categoryId: food,
+    });
+
+    const json = exportJson(snap);
+    await resetAll(db);
+    expect((await loadAll(db)).upiPayees).toHaveLength(0);
+    const parsed = parseJson(json);
+    await applyBundle(exec, parsed.bundle!);
+    snap = await loadAll(db);
+    const restoredFood = snap.categories.find(c => c.name === 'Food')!.id;
+    expect(snap.upiPayees[0]).toMatchObject({
+      upiId: 'shop@okhdfc',
+      categoryId: restoredFood,
+    });
+
+    const restoredOther = snap.categories.find(c => c.name === 'Other')!.id;
+    await deleteCategory(db, restoredFood, restoredOther);
+    expect((await loadAll(db)).upiPayees[0].categoryId).toBe(restoredOther);
   });
 });

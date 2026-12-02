@@ -34,10 +34,33 @@ function fakeOpSqlite(db: Database.Database): RawSqlite {
 }
 
 describe('sqlite-proxy driver + bundled migrator', () => {
+  it('upgrades a database that only has the first migration', async () => {
+    const raw = new Database(':memory:');
+    const sqlite = fakeOpSqlite(raw);
+    const first = {
+      ...migrations,
+      journal: {
+        ...migrations.journal,
+        entries: migrations.journal.entries.slice(0, 1),
+      },
+    };
+    expect(await migrateBundled(sqlite, first)).toBe(1);
+    expect(await migrateBundled(sqlite, migrations)).toBe(
+      migrations.journal.entries.length - 1,
+    );
+    const names = raw
+      .prepare("select name from sqlite_master where type = 'table'")
+      .all()
+      .map(r => (r as {name: string}).name);
+    expect(names).toContain('upi_payees');
+  });
+
   it('migrates once, is idempotent, and runs the repo through Drizzle', async () => {
     const raw = new Database(':memory:');
     const sqlite = fakeOpSqlite(raw);
-    expect(await migrateBundled(sqlite, migrations)).toBe(1);
+    expect(await migrateBundled(sqlite, migrations)).toBe(
+      migrations.journal.entries.length,
+    );
     expect(await migrateBundled(sqlite, migrations)).toBe(0);
 
     const db = createDrizzle(sqlite) as unknown as AnyDb;

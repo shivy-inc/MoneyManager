@@ -1,4 +1,5 @@
 import type {NavigatorScreenParams} from '@react-navigation/native';
+import type {UpiPayee} from '~/utils/upi';
 
 export type DailyStackParams = {
   Daily: undefined;
@@ -35,10 +36,11 @@ export type TabParams = {
   DailyTab: NavigatorScreenParams<DailyStackParams>;
   StatsTab: NavigatorScreenParams<StatsStackParams>;
   AccountsTab: NavigatorScreenParams<AccountsStackParams>;
+  ScanTab: undefined;
   MoreTab: NavigatorScreenParams<MoreStackParams>;
 };
 export type RootParams = {
   Tabs: NavigatorScreenParams<TabParams>;
-  TxEdit: {transactionId?: number; day?: string};
+  TxEdit: {transactionId?: number; day?: string; upi?: UpiPayee};
   ScanQr: undefined;
 };

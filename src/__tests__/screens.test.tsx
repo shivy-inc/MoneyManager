@@ -260,6 +260,35 @@ describe('screens render with data', () => {
     );
   });
 
+  it('TxEdit: scanned UPI code opens Pay with the remembered category', async () => {
+    useData.setState({
+      upiPayees: [
+        {
+          upiId: 'shop@okhdfc',
+          name: 'Sharma Store',
+          categoryId: 3,
+          updatedAt: '',
+        },
+      ],
+    });
+    mockParams = {
+      upi: {pa: 'Shop@OKHDFC', pn: 'Sharma Store', am: 12050, tn: null},
+    };
+    const pay = await render(<S.TxEditScreen />);
+    expect(pay.text).toContain('Pay');
+    expect(pay.text).toContain('Shop@OKHDFC');
+    expect(pay.text).toContain('Food & Drink');
+    expect(pay.text).toContain('Pay with PhonePe');
+    expect(pay.text).not.toContain('Transfer');
+    const json = JSON.stringify(pay.tree.toJSON());
+    expect(json).toContain('"value":"120.50"');
+    expect(json).toContain('"value":"Sharma Store"');
+
+    mockParams = {upi: {pa: 'new@ybl', pn: null, am: null, tn: null}};
+    const fresh = await render(<S.TxEditScreen />);
+    expect(fresh.text).toContain('Select category');
+  });
+
   it('CategoryEdit: new and existing', async () => {
     expect((await render(<S.CategoryEditScreen />)).text).toContain(
       'Parent category',

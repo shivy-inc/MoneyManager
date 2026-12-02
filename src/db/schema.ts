@@ -99,6 +99,8 @@ export const SETTING_KEYS = [
   'monthlyBudgetMinor',
   'reminderTime',
   'passcodeEnabled',
+  'paymentApps',
+  'defaultPaymentApp',
 ] as const;
 export type SettingKey = (typeof SETTING_KEYS)[number];
 
@@ -107,8 +109,19 @@ export const settings = sqliteTable('settings', {
   value: text('value').notNull(),
 });
 
+/** Remembers the category last used for a scanned UPI ID (lower-cased). */
+export const upiPayees = sqliteTable('upi_payees', {
+  upiId: text('upi_id').primaryKey(),
+  name: text('name'),
+  categoryId: integer('category_id').references(() => categories.id),
+  updatedAt: text('updated_at')
+    .notNull()
+    .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+});
+
 export type Account = typeof accounts.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Transaction = typeof transactions.$inferSelect;
 export type NewTransaction = typeof transactions.$inferInsert;
 export type Recurrence = typeof recurrences.$inferSelect;
+export type UpiPayeeRow = typeof upiPayees.$inferSelect;

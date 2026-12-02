@@ -6,7 +6,8 @@ import {addMonths, dueOccurrences} from '~/domain';
 // Works with both the sync (better-sqlite3, tests) and async (op-sqlite, app) drivers.
 export type AnyDb = BaseSQLiteDatabase<'sync' | 'async', any, typeof schema>;
 
-const {accounts, categories, transactions, recurrences, settings} = schema;
+const {accounts, categories, transactions, recurrences, settings, upiPayees} =
+  schema;
 
 export interface Snapshot {
   accounts: schema.Account[];
@@ -14,10 +15,11 @@ export interface Snapshot {
   transactions: schema.Transaction[];
   recurrences: schema.Recurrence[];
   settings: Record<string, string>;
+  upiPayees: schema.UpiPayeeRow[];
 }
 
 export async function loadAll(db: AnyDb): Promise<Snapshot> {
-  const [a, c, t, r, s] = await Promise.all([
+  const [a, c, t, r, s, u] = await Promise.all([
     db.select().from(accounts).orderBy(accounts.sort, accounts.id),
     db.select().from(categories).orderBy(categories.sort, categories.id),
     db
@@ -30,6 +32,7 @@ export async function loadAll(db: AnyDb): Promise<Snapshot> {
       ),
     db.select().from(recurrences).orderBy(recurrences.id),
     db.select().from(settings),
+    db.select().from(upiPayees).orderBy(upiPayees.upiId),
   ]);
   return {
     accounts: a,
@@ -37,6 +40,7 @@ export async function loadAll(db: AnyDb): Promise<Snapshot> {
     transactions: t,
     recurrences: r,
     settings: Object.fromEntries(s.map(x => [x.key, x.value])),
+    upiPayees: u,
   };
 }
 
@@ -238,6 +242,10 @@ export async function deleteCategory(
       .set({categoryId: moveToId})
       .where(inArray(recurrences.categoryId, family));
   }
+  await db
+    .update(upiPayees)
+    .set({categoryId: moveToId})
+    .where(inArray(upiPayees.categoryId, family));
   // subcategories first (FK parent), then the category itself
   await db
     .delete(categories)
@@ -390,6 +398,7 @@ export async function archiveAccount(db: AnyDb, id: number): Promise<void> {
 
 /** Wipe all user data (Reset all data). */
 export async function resetAll(db: AnyDb): Promise<void> {
+  await db.delete(upiPayees);
   await db.delete(transactions);
   await db.delete(recurrences);
   await db.delete(categories);
@@ -453,4 +462,24 @@ export async function seedDefaults(db: AnyDb): Promise<boolean> {
     await setSetting(db, k, v);
   }
   return true;
+}
+
+// ---- UPI payees
+
+/** Remember which category a scanned UPI ID was paid under. */
+export async function rememberUpiPayee(
+  db: AnyDb,
+  upiId: string,
+  name: string | null,
+  categoryId: number | null,
+): Promise<void> {
+  const key = upiId.trim().toLowerCase();
+  const now = new Date().toISOString();
+  await db
+    .insert(upiPayees)
+    .values({upiId: key, name, categoryId, updatedAt: now})
+    .onConflictDoUpdate({
+      target: upiPayees.upiId,
+      set: {name, categoryId, updatedAt: now},
+    });
 }

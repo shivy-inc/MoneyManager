@@ -16,6 +16,7 @@ export function exportJson(s: Snapshot, now: Date = new Date()): string {
       categories: s.categories,
       transactions: s.transactions,
       recurrences: s.recurrences,
+      upiPayees: s.upiPayees,
     },
     null,
     2,
@@ -145,6 +146,19 @@ export function parseJson(text: string): ParsedBackup {
       nextDate: String(r.nextDate),
       endDate: str(r.endDate),
     })),
+    upiPayees: (Array.isArray(raw.upiPayees) ? raw.upiPayees : [])
+      .filter(isObj)
+      .filter(p => str(p.upiId))
+      .map(p => ({
+        upiId: String(p.upiId),
+        name: str(p.name),
+        categoryUid:
+          p.categoryId !== null &&
+          p.categoryId !== undefined &&
+          catIds.has(catRef(p.categoryId))
+            ? catRef(p.categoryId)
+            : null,
+      })),
     settings: isObj(raw.settings)
       ? Object.fromEntries(
           Object.entries(raw.settings).map(([k, v]) => [k, String(v)]),

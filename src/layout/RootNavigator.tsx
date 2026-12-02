@@ -9,6 +9,7 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Icon} from '~/components/Icon';
+import {ScanTabButton} from '~/components/ScanTabButton';
 import {useTheme} from '~/layout/ThemeProvider';
 import * as S from '~/screens';
 import type {
@@ -140,6 +141,10 @@ function MoreNav(): React.JSX.Element {
   );
 }
 
+/** Placeholder for the Scan tab; its button opens the scanner instead. */
+const EmptyScreen = (): null => null;
+const scanTabButton = () => <ScanTabButton />;
+
 function TabNav(): React.JSX.Element {
   const t = useTheme();
   // Compact bar: icon and label sizes are unchanged; only the padding around them shrinks.
@@ -170,6 +175,11 @@ function TabNav(): React.JSX.Element {
         name="StatsTab"
         component={StatsNav}
         options={{title: 'Stats', tabBarIcon: tabIcon('pie')}}
+      />
+      <Tabs.Screen
+        name="ScanTab"
+        component={EmptyScreen}
+        options={{title: 'Scan', tabBarButton: scanTabButton}}
       />
       <Tabs.Screen
         name="AccountsTab"
@@ -210,6 +220,11 @@ export function RootNavigator(): React.JSX.Element {
           name="TxEdit"
           component={S.TxEditScreen}
           options={{presentation: 'modal'}}
+        />
+        <Root.Screen
+          name="ScanQr"
+          component={S.ScanQrScreen}
+          options={{presentation: 'fullScreenModal'}}
         />
       </Root.Navigator>
     </NavigationContainer>

@@ -11,14 +11,15 @@ import {Button} from '~/components/Button';
 import {Icon} from '~/components/Icon';
 import {Text} from '~/components/Text';
 import {useTheme} from '~/layout/ThemeProvider';
-import {useNav} from '~/layout/useNav';
-import {useScan} from '~/stores/scan';
+import {useNavigation} from '@react-navigation/native';
+import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import type {RootParams} from '~/types/navigation-stacks/root';
 import {parseUpi} from '~/utils/upi';
+import {pickQrFromPhotos} from '~/utils/device';
 
 export function ScanQrScreen(): React.JSX.Element {
   const t = useTheme();
-  const nav = useNav();
-  const setResult = useScan(s => s.setResult);
+  const nav = useNavigation<NativeStackNavigationProp<RootParams>>();
   const {hasPermission, canRequestPermission, requestPermission} =
     useCameraPermission();
   const device = useCameraDevice('back');
@@ -41,15 +42,49 @@ export function ScanQrScreen(): React.JSX.Element {
         const upi = parseUpi(v);
         if (upi) {
           done.current = true;
-          setResult(upi);
-          nav.goBack();
+          nav.replace('TxEdit', {upi});
           return;
         }
         setMessage('That QR code is not a UPI payment code.');
       }
     },
-    [nav, setResult],
+    [nav],
   );
+  const fromPhotos = async () => {
+    try {
+      const codes = await pickQrFromPhotos();
+      if (codes === null || done.current) {
+        return; // cancelled
+      }
+      const upi = codes.map(parseUpi).find(Boolean);
+      if (upi) {
+        done.current = true;
+        nav.replace('TxEdit', {upi});
+      } else {
+        setMessage(
+          codes.length
+            ? 'That QR code is not a UPI payment code.'
+            : 'No QR code found in that image.',
+        );
+      }
+    } catch {
+      setMessage('Could not open your photos.');
+    }
+  };
+
+  const photosButton = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Choose a QR code from Photos"
+      onPress={fromPhotos}
+      style={styles.photos}>
+      <Icon name="image" size={22} color="#FFFFFF" strokeWidth={2} />
+      <Text variant="bodyStrong" color="#FFFFFF">
+        Choose from Photos
+      </Text>
+    </Pressable>
+  );
+
   const objectOutput = useObjectOutput({
     types,
     onObjectsScanned: onScanned as never,
@@ -68,16 +103,28 @@ export function ScanQrScreen(): React.JSX.Element {
   if (!hasPermission) {
     return (
       <View style={[styles.center, {backgroundColor: t.colors.bg}]}>
-        <Text variant="headline">Camera access needed</Text>
+        <Text variant="headline">Scan a UPI QR code</Text>
         <Text variant="callout" color="ink2" style={styles.centerText}>
-          Money Manager uses the camera only to read UPI QR codes. Nothing is
-          recorded or sent.
+          Allow the camera to scan a code, or pick a screenshot of one from
+          Photos. The camera is only used to read QR codes; nothing is recorded
+          or sent.
         </Text>
+        {message ? (
+          <Text variant="callout" color="redText" style={styles.centerText}>
+            {message}
+          </Text>
+        ) : null}
+        <Button label="Choose from Photos" onPress={fromPhotos} />
         {canRequestPermission ? (
-          <Button label="Allow camera" onPress={requestPermission} />
+          <Button
+            label="Allow camera"
+            kind="secondary"
+            onPress={requestPermission}
+          />
         ) : (
           <Button
             label="Open Settings"
+            kind="secondary"
             onPress={() => Linking.openSettings()}
           />
         )}
@@ -89,7 +136,8 @@ export function ScanQrScreen(): React.JSX.Element {
     return (
       <View style={[styles.center, {backgroundColor: t.colors.bg}]}>
         <Text variant="headline">No camera available</Text>
-        <Button label="Close" onPress={() => nav.goBack()} />
+        <Button label="Choose from Photos" onPress={fromPhotos} />
+        <Button label="Close" kind="ghost" onPress={() => nav.goBack()} />
       </View>
     );
   }
@@ -107,6 +155,7 @@ export function ScanQrScreen(): React.JSX.Element {
           {message ?? 'Point at a UPI QR code'}
         </Text>
       </View>
+      <View style={styles.photosWrap}>{photosButton}</View>
     </View>
   );
 }
@@ -132,11 +181,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  photosWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 48,
+    alignItems: 'center',
+  },
+  photos: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 18,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
   hint: {
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 80,
+    bottom: 120,
     alignItems: 'center',
   },
   hintText: {

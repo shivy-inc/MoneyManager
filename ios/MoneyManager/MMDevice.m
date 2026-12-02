@@ -1,6 +1,58 @@
 #import <React/RCTBridgeModule.h>
 #import <LocalAuthentication/LocalAuthentication.h>
 #import <UserNotifications/UserNotifications.h>
+#import <PhotosUI/PhotosUI.h>
+#import <CoreImage/CoreImage.h>
+#import <React/RCTUtils.h>
+
+// Picks one photo with the system photo picker (no photo-library permission needed)
+// and returns the text of every QR code found in it.
+@interface MMQrPhotoPicker : NSObject <PHPickerViewControllerDelegate>
+@property(nonatomic, copy) RCTPromiseResolveBlock resolve;
+@property(nonatomic, strong) MMQrPhotoPicker *keepAlive;
+@end
+
+@implementation MMQrPhotoPicker
+
++ (NSArray<NSString *> *)codesInImage:(UIImage *)image
+{
+  CIImage *ci = image.CIImage ?: (image.CGImage ? [CIImage imageWithCGImage:image.CGImage] : nil);
+  if (!ci) {
+    return @[];
+  }
+  CIDetector *detector = [CIDetector detectorOfType:CIDetectorTypeQRCode
+                                            context:nil
+                                            options:@{CIDetectorAccuracy : CIDetectorAccuracyHigh}];
+  NSMutableArray<NSString *> *out = [NSMutableArray array];
+  for (CIFeature *f in [detector featuresInImage:ci]) {
+    if ([f isKindOfClass:[CIQRCodeFeature class]]) {
+      NSString *msg = ((CIQRCodeFeature *)f).messageString;
+      if (msg.length) {
+        [out addObject:msg];
+      }
+    }
+  }
+  return out;
+}
+
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results
+{
+  [picker dismissViewControllerAnimated:YES completion:nil];
+  RCTPromiseResolveBlock resolve = self.resolve;
+  self.keepAlive = nil;
+  NSItemProvider *provider = results.firstObject.itemProvider;
+  if (!provider || ![provider canLoadObjectOfClass:[UIImage class]]) {
+    resolve([NSNull null]); // cancelled
+    return;
+  }
+  [provider loadObjectOfClass:[UIImage class]
+            completionHandler:^(id<NSItemProviderReading> object, NSError *error) {
+              UIImage *image = [object isKindOfClass:[UIImage class]] ? (UIImage *)object : nil;
+              resolve(image ? [MMQrPhotoPicker codesInImage:image] : @[]);
+            }];
+}
+
+@end
 
 // Face ID / device passcode check and one repeating daily local notification.
 @interface MMDevice : NSObject <RCTBridgeModule>
@@ -70,6 +122,28 @@ RCT_EXPORT_METHOD(scheduleDailyReminder
                                      resolve(@(addError == nil));
                                    }];
                         }];
+}
+
+RCT_EXPORT_METHOD(pickQrFromPhotos
+                  : (RCTPromiseResolveBlock)resolve rejecter
+                  : (RCTPromiseRejectBlock)reject)
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    PHPickerConfiguration *config = [PHPickerConfiguration new];
+    config.filter = [PHPickerFilter imagesFilter];
+    config.selectionLimit = 1;
+    PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
+    MMQrPhotoPicker *delegate = [MMQrPhotoPicker new];
+    delegate.resolve = resolve;
+    delegate.keepAlive = delegate;
+    picker.delegate = delegate;
+    UIViewController *top = RCTPresentedViewController();
+    if (!top) {
+      reject(@"no_view", @"Nothing to present the photo picker from", nil);
+      return;
+    }
+    [top presentViewController:picker animated:YES completion:nil];
+  });
 }
 
 RCT_EXPORT_METHOD(cancelDailyReminder

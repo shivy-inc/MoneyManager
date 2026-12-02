@@ -132,6 +132,13 @@ export interface MappedBundle {
   transactions: MappedTransaction[];
   recurrences: MappedRecurrence[];
   settings: Record<string, string>;
+  /** Scanned UPI ID → category memory (own-format backups only). */
+  upiPayees?: MappedUpiPayee[];
+}
+export interface MappedUpiPayee {
+  upiId: string;
+  name: string | null;
+  categoryUid: string | null;
 }
 
 export interface ImportIssue {

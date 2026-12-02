@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -28,6 +29,7 @@ import {
   todayLocal,
 } from '~/domain';
 import {useData} from '~/stores/data';
+import {UPI_APP_NAMES, UpiApp, UpiPayee, buildUpiLink} from '~/utils/upi';
 import {AccountSheet, CategorySheet, DateSheet} from './pickers';
 
 type Kind = 'expense' | 'income' | 'transfer';
@@ -40,7 +42,9 @@ export function TxEditScreen(): React.JSX.Element {
   const params = (useRoute().params ?? {}) as {
     transactionId?: number;
     day?: string;
+    upi?: UpiPayee;
   };
+  const upi = params.upi;
   const {
     transactions,
     categories,
@@ -49,6 +53,8 @@ export function TxEditScreen(): React.JSX.Element {
     saveTransaction,
     deleteTransaction,
     undoDelete,
+    upiPayees,
+    rememberUpiPayee,
   } = useData();
   const existing = params.transactionId
     ? transactions.find(x => x.id === params.transactionId)
@@ -57,13 +63,29 @@ export function TxEditScreen(): React.JSX.Element {
 
   const [kind, setKind] = useState<Kind>(existing?.type ?? 'expense');
   const [amount, setAmount] = useState(
-    existing ? minorToInput(existing.amountMinor) : '',
+    existing
+      ? minorToInput(existing.amountMinor)
+      : upi?.am
+      ? minorToInput(upi.am)
+      : '',
   );
-  const [description, setDescription] = useState(existing?.description ?? '');
-  const [note, setNote] = useState(existing?.note ?? '');
-  const [categoryId, setCategoryId] = useState<number | null>(
-    existing?.categoryId ?? null,
+  const [description, setDescription] = useState(
+    existing?.description ?? (upi ? upi.pn ?? upi.pa : ''),
   );
+  const [note, setNote] = useState(existing?.note ?? upi?.tn ?? '');
+  // A scanned UPI ID we've paid before brings back its category.
+  const [categoryId, setCategoryId] = useState<number | null>(() => {
+    if (existing) {
+      return existing.categoryId;
+    }
+    if (!upi) {
+      return null;
+    }
+    const known = upiPayees.find(p => p.upiId === upi.pa.trim().toLowerCase());
+    const c = categories.find(x => x.id === known?.categoryId);
+    return c && c.type === 'expense' ? c.id : null;
+  });
+  const [payApp, setPayApp] = useState<UpiApp>(appSettings.defaultPaymentApp);
   const [accountId, setAccountId] = useState<number | null>(
     existing?.accountId ??
       transactions[0]?.accountId ??
@@ -114,33 +136,80 @@ export function TxEditScreen(): React.JSX.Element {
     }
   };
 
-  const save = async () => {
+  /** Returns the amount in paise when the form is complete, else shows an error. */
+  const validate = (): number | null => {
     const minor = parseAmount(amount);
     if (!minor) {
-      return setError('Enter an amount greater than zero.');
+      setError('Enter an amount greater than zero.');
+      return null;
     }
     if (accountId === null) {
-      return setError('Choose an account.');
+      setError('Choose an account.');
+      return null;
     }
     if (kind === 'transfer') {
       if (toAccountId === null || toAccountId === accountId) {
-        return setError('Choose two different accounts.');
+        setError('Choose two different accounts.');
+        return null;
       }
     } else if (categoryId === null) {
-      return setError('Choose a category.');
+      setError('Choose a category.');
+      return null;
     }
-    await saveTransaction(existing?.id ?? null, {
+    return minor;
+  };
+
+  const persist = (minor: number, account: number) =>
+    saveTransaction(existing?.id ?? null, {
       type: kind,
       amountMinor: minor,
       description,
       note,
       categoryId: kind === 'transfer' ? null : categoryId,
-      accountId,
+      accountId: account,
       toAccountId: kind === 'transfer' ? toAccountId : null,
       day,
-      repeat: repeat && !isEdit ? {every, endDate: null} : null,
+      repeat: repeat && !isEdit && !upi ? {every, endDate: null} : null,
     });
+
+  const save = async () => {
+    const minor = validate();
+    if (minor === null || accountId === null) {
+      return;
+    }
+    await persist(minor, accountId);
     nav.goBack();
+  };
+
+  /** Save the expense, remember the payee's category, then hand off to the UPI app. */
+  const pay = async () => {
+    const minor = validate();
+    if (minor === null || accountId === null || !upi) {
+      return;
+    }
+    const link = buildUpiLink(payApp, {
+      pa: upi.pa,
+      pn: upi.pn,
+      amountMinor: minor,
+      note: upi.tn,
+    });
+    const canOpen = await Linking.canOpenURL(link).catch(() => false);
+    if (!canOpen) {
+      Alert.alert(
+        `${UPI_APP_NAMES[payApp]} isn't installed`,
+        'Pick another app, or change your payment apps in More › Payment apps.',
+      );
+      return;
+    }
+    await persist(minor, accountId);
+    await rememberUpiPayee(upi.pa, upi.pn, categoryId);
+    nav.goBack();
+    await Linking.openURL(link).catch(() =>
+      Alert.alert(
+        'Could not open the payment app',
+        'The expense was saved. Pay from the app directly, or delete the entry.',
+      ),
+    );
   };
 
   const remove = () => {
@@ -222,7 +291,7 @@ export function TxEditScreen(): React.JSX.Element {
           paddingBottom: 8,
         }}>
         <Text variant="title" accessibilityRole="header">
-          {isEdit ? 'Edit transaction' : 'New transaction'}
+          {isEdit ? 'Edit transaction' : upi ? 'Pay' : 'New transaction'}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -241,15 +310,63 @@ export function TxEditScreen(): React.JSX.Element {
         alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: 16, gap: 14, paddingBottom: 24}}>
-        <Segmented
-          value={kind}
-          onChange={changeKind}
-          options={[
-            {value: 'income', label: 'Income'},
-            {value: 'expense', label: 'Expense'},
-            {value: 'transfer', label: 'Transfer'},
-          ]}
-        />
+        {upi ? (
+          <View
+            style={{
+              padding: 12,
+              gap: 10,
+              borderRadius: t.radii.md,
+              backgroundColor: t.colors.surface,
+              borderWidth: 1,
+              borderColor: t.colors.line,
+            }}>
+            <View>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {upi.pn ?? upi.pa}
+              </Text>
+              <Text variant="footnote" color="ink2" numberOfLines={1}>
+                {upi.pa}
+              </Text>
+            </View>
+            <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 8}}>
+              {appSettings.paymentApps.map(a => {
+                const on = a === payApp;
+                return (
+                  <Pressable
+                    key={a}
+                    accessibilityRole="button"
+                    accessibilityState={{selected: on}}
+                    onPress={() => setPayApp(a)}
+                    style={{
+                      minHeight: 34,
+                      justifyContent: 'center',
+                      paddingHorizontal: 12,
+                      borderRadius: 17,
+                      borderWidth: 1,
+                      borderColor: on ? t.colors.teal : t.colors.line,
+                      backgroundColor: on
+                        ? t.colors.tealSoft
+                        : t.colors.surface2,
+                    }}>
+                    <Text variant="callout" color={on ? 'tealText' : 'ink2'}>
+                      {UPI_APP_NAMES[a]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : (
+          <Segmented
+            value={kind}
+            onChange={changeKind}
+            options={[
+              {value: 'income', label: 'Income'},
+              {value: 'expense', label: 'Expense'},
+              {value: 'transfer', label: 'Transfer'},
+            ]}
+          />
+        )}
         <View style={{flexDirection: 'row', gap: 10, alignItems: 'flex-end'}}>
           <View style={{flex: 1, gap: 6}}>
             <Text variant="caption" color="ink2">
@@ -276,7 +393,7 @@ export function TxEditScreen(): React.JSX.Element {
               </Text>
             </Pressable>
           </View>
-          {!isEdit ? (
+          {!isEdit && !upi ? (
             <View style={{gap: 6, alignItems: 'center'}}>
               <Text variant="caption" color="ink2">
                 Repeat
@@ -301,7 +418,7 @@ export function TxEditScreen(): React.JSX.Element {
             </View>
           ) : null}
         </View>
-        {repeat && !isEdit ? (
+        {repeat && !isEdit && !upi ? (
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 12}}>
             <Text variant="callout" color="ink2" style={{flex: 1}}>
               Repeats every
@@ -485,9 +602,15 @@ export function TxEditScreen(): React.JSX.Element {
           style={{flex: 1}}
         />
         <Button
-          label={isEdit ? 'Save changes' : 'Save'}
-          onPress={save}
-          style={{flex: 1}}
+          label={
+            upi
+              ? `Pay with ${UPI_APP_NAMES[payApp]}`
+              : isEdit
+              ? 'Save changes'
+              : 'Save'
+          }
+          onPress={upi ? pay : save}
+          style={{flex: upi ? 2 : 1}}
         />
       </View>
       <CategorySheet
