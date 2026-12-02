@@ -42,11 +42,25 @@ export function parseUpi(text: string): UpiPayee | null {
   };
 }
 
-export type UpiApp = 'phonepe' | 'paytm';
-export const UPI_SCHEMES: Record<UpiApp, string> = {
-  phonepe: 'phonepe',
-  paytm: 'paytmmp',
+export type UpiApp = 'phonepe' | 'gpay' | 'paytm' | 'cred' | 'bhim';
+export const UPI_APPS: UpiApp[] = ['phonepe', 'gpay', 'paytm', 'cred', 'bhim'];
+export const UPI_APP_NAMES: Record<UpiApp, string> = {
+  phonepe: 'PhonePe',
+  gpay: 'Google Pay',
+  paytm: 'Paytm',
+  cred: 'CRED',
+  bhim: 'BHIM',
 };
+/** URL prefix for each app's UPI pay link (schemes listed in Info.plist). */
+export const UPI_PAY_PREFIX: Record<UpiApp, string> = {
+  phonepe: 'phonepe://pay',
+  gpay: 'gpay://upi/pay',
+  paytm: 'paytmmp://pay',
+  cred: 'credpay://upi/pay',
+  bhim: 'bhim://pay',
+};
+export const isUpiApp = (v: string): v is UpiApp =>
+  (UPI_APPS as string[]).includes(v);
 
 /** Build the payment deep link for an app. */
 export function buildUpiLink(
@@ -67,5 +81,5 @@ export function buildUpiLink(
   if (p.note) {
     parts.push(`tn=${e(p.note.slice(0, 80))}`);
   }
-  return `${UPI_SCHEMES[app]}://pay?${parts.join('&')}`;
+  return `${UPI_PAY_PREFIX[app]}?${parts.join('&')}`;
 }

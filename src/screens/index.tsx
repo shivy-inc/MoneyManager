@@ -15,3 +15,4 @@ export {ScanQrScreen} from './scan-qr';
 export {StatsSubScreen} from './stats-sub';
 export {CategorySubsScreen} from './category-subs';
 export {RepeatEditScreen} from './repeat-edit';
+export {PaymentAppsScreen} from './payment-apps';

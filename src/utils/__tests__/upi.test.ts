@@ -38,5 +38,14 @@ describe('upi', () => {
     expect(buildUpiLink('paytm', {pa: 'a@ybl', amountMinor: 100})).toBe(
       'paytmmp://pay?pa=a%40ybl&am=1.00&cu=INR',
     );
+    expect(buildUpiLink('gpay', {pa: 'a@ybl', amountMinor: 100})).toBe(
+      'gpay://upi/pay?pa=a%40ybl&am=1.00&cu=INR',
+    );
+    expect(buildUpiLink('cred', {pa: 'a@ybl', amountMinor: 100})).toMatch(
+      /^credpay:\/\/upi\/pay\?/,
+    );
+    expect(buildUpiLink('bhim', {pa: 'a@ybl', amountMinor: 100})).toMatch(
+      /^bhim:\/\/pay\?/,
+    );
   });
 });

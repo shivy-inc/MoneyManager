@@ -223,12 +223,17 @@ describe('screens render with data', () => {
       'Transaction settings',
       'Passcode',
       'Backup & restore',
+      'Payment apps',
     ]) {
       expect(more).toContain(row);
     }
     expect((await render(<S.TransactionSettingsScreen />)).text).toContain(
       'Month starts on day',
     );
+    const pay = (await render(<S.PaymentAppsScreen />)).text;
+    for (const app of ['PhonePe', 'Google Pay', 'Paytm', 'CRED', 'BHIM']) {
+      expect(pay).toContain(app);
+    }
     const bk = (await render(<S.BackupScreen />)).text;
     expect(bk).toContain('Back up now');
     expect(bk).toContain('Email a backup');

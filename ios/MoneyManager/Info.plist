@@ -10,6 +10,9 @@
 	<array>
 		<string>phonepe</string>
 		<string>paytmmp</string>
+		<string>gpay</string>
+		<string>credpay</string>
+		<string>bhim</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan UPI QR codes to pay. Images are never saved or sent.</string>

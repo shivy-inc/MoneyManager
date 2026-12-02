@@ -1,3 +1,5 @@
+import {UPI_APPS, UpiApp, isUpiApp} from '~/utils/upi';
+
 export interface AppSettings {
   currency: string;
   monthStartDay: number;
@@ -7,6 +9,9 @@ export interface AppSettings {
   monthlyBudgetMinor: number | null;
   reminderTime: string | null; // HH:mm
   passcodeEnabled: boolean;
+  /** UPI apps shown when paying, in display order. */
+  paymentApps: UpiApp[];
+  defaultPaymentApp: UpiApp;
 }
 
 export function parseSettings(raw: Record<string, string>): AppSettings {
@@ -26,5 +31,25 @@ export function parseSettings(raw: Record<string, string>): AppSettings {
     monthlyBudgetMinor: budget > 0 ? budget : null,
     reminderTime: raw.reminderTime || null,
     passcodeEnabled: raw.passcodeEnabled === '1',
+    ...parsePaymentApps(raw),
+  };
+}
+
+export const DEFAULT_PAYMENT_APP: UpiApp = 'phonepe';
+
+/** All apps on by default; the default app is always one of the enabled ones. */
+function parsePaymentApps(raw: Record<string, string>): {
+  paymentApps: UpiApp[];
+  defaultPaymentApp: UpiApp;
+} {
+  const picked =
+    raw.paymentApps === undefined
+      ? UPI_APPS
+      : UPI_APPS.filter(a => raw.paymentApps.split(',').includes(a));
+  const apps = picked.length ? picked : [DEFAULT_PAYMENT_APP];
+  const d = raw.defaultPaymentApp ?? '';
+  return {
+    paymentApps: apps,
+    defaultPaymentApp: isUpiApp(d) && apps.includes(d) ? d : apps[0],
   };
 }

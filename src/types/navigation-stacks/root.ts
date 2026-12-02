@@ -22,6 +22,7 @@ export type AccountsStackParams = {Accounts: undefined};
 export type MoreStackParams = {
   More: undefined;
   TransactionSettings: undefined;
+  PaymentApps: undefined;
   Backup: undefined;
   Repeats: undefined;
   RepeatEdit: {recurrenceId?: number};

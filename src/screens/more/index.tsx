@@ -11,6 +11,7 @@ import {useTheme} from '~/layout/ThemeProvider';
 import {useNav} from '~/layout/useNav';
 import {formatMoney} from '~/domain';
 import {useData} from '~/stores/data';
+import {UPI_APP_NAMES} from '~/utils/upi';
 import {
   authenticate,
   canAuthenticate,
@@ -114,6 +115,13 @@ export function MoreScreen(): React.JSX.Element {
                 : 'Not set'
             }
             onPress={() => nav.navigate('TransactionSettings')}
+          />,
+          <ListRow
+            key="pay"
+            icon="phone"
+            title="Payment apps"
+            value={UPI_APP_NAMES[appSettings.defaultPaymentApp]}
+            onPress={() => nav.navigate('PaymentApps')}
           />,
           <ListRow
             key="th"
