@@ -65,6 +65,7 @@ export function CategoriesScreen(): React.JSX.Element {
   };
   return (
     <ScrollView
+      alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{padding: 16, gap: 16, paddingBottom: 32}}>
       {section('Expense', 'expense')}

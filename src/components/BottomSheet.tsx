@@ -81,7 +81,9 @@ export function BottomSheet({
           </Pressable>
         </View>
         {scroll ? (
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView
+            alwaysBounceVertical={false}
+            keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
         ) : (

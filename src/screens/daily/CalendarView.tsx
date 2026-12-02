@@ -40,6 +40,7 @@ function CalendarMonth({month}: {month: string}): React.JSX.Element {
 
   return (
     <ScrollView
+      alwaysBounceVertical={false}
       contentContainerStyle={{
         paddingHorizontal: 16,
         paddingBottom: 96,

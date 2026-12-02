@@ -288,6 +288,7 @@ function MonthList({month}: {month: string}): React.JSX.Element {
 
   return (
     <FlatList
+      alwaysBounceVertical={false}
       data={items}
       keyExtractor={(it, i) =>
         it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}-${i}`

@@ -78,6 +78,7 @@ export function MoreScreen(): React.JSX.Element {
   return (
     <Screen>
       <ScrollView
+        alwaysBounceVertical={false}
         contentContainerStyle={{padding: 16, gap: 16, paddingBottom: 32}}>
         <Text variant="title" accessibilityRole="header">
           More

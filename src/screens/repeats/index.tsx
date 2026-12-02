@@ -24,6 +24,7 @@ export function RepeatsScreen(): React.JSX.Element {
   }
   return (
     <ScrollView
+      alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{padding: 16}}>
       <Card style={{overflow: 'hidden'}}>

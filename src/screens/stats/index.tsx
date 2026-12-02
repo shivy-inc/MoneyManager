@@ -176,7 +176,9 @@ function StatsPage({
   };
 
   return (
-    <ScrollView contentContainerStyle={{paddingBottom: 32}}>
+    <ScrollView
+      alwaysBounceVertical={false}
+      contentContainerStyle={{paddingBottom: 32}}>
       <View style={{flexDirection: 'row'}}>
         {tabBtn('income', 'Income', tot.income)}
         {tabBtn('expense', 'Exp.', tot.expense)}

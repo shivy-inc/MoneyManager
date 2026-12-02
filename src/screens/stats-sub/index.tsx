@@ -75,6 +75,7 @@ export function StatsSubScreen(): React.JSX.Element {
 
   return (
     <ScrollView
+      alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{paddingBottom: 32}}>
       <View style={{padding: 16}}>

@@ -44,6 +44,7 @@ export function BackupScreen(): React.JSX.Element {
 
   return (
     <ScrollView
+      alwaysBounceVertical={false}
       style={{backgroundColor: t.colors.bg}}
       contentContainerStyle={{padding: 16, gap: 16}}>
       <Text variant="callout" color="ink2">

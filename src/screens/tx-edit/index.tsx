@@ -294,6 +294,7 @@ export function TxEditScreen(): React.JSX.Element {
         </Pressable>
       </View>
       <ScrollView
+        alwaysBounceVertical={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{padding: 16, gap: 14, paddingBottom: 24}}>
         <Segmented

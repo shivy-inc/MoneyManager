@@ -67,6 +67,7 @@ export function AllTransactionsScreen(): React.JSX.Element {
         />
       </View>
       <FlatList
+        alwaysBounceVertical={false}
         data={items}
         keyExtractor={(it, i) =>
           it.kind === 'head' ? `h${it.group.day}` : `t${it.tx.id}-${i}`
