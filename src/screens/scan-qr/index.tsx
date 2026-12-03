@@ -2,6 +2,7 @@ import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {Linking, Pressable, StyleSheet, View} from 'react-native';
 import {
   Camera,
+  type CameraRef,
   isScannedCode,
   useCameraDevice,
   useCameraPermission,
@@ -16,6 +17,7 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootParams} from '~/types/navigation-stacks/root';
 import {parseUpi} from '~/utils/upi';
 import {pickQrFromPhotos} from '~/utils/device';
+import {useTorch} from './useTorch';
 
 export function ScanQrScreen(): React.JSX.Element {
   const t = useTheme();
@@ -25,6 +27,8 @@ export function ScanQrScreen(): React.JSX.Element {
   const device = useCameraDevice('back');
   const [message, setMessage] = useState<string | null>(null);
   const done = useRef(false);
+  const cameraRef = useRef<CameraRef>(null);
+  const {mode: flash, cycle: cycleFlash} = useTorch(cameraRef);
   const types = useMemo(() => ['qr' as const], []);
 
   const onScanned = useCallback(
@@ -100,6 +104,25 @@ export function ScanQrScreen(): React.JSX.Element {
     </Pressable>
   );
 
+  const flashLabel = {off: 'Off', on: 'On', auto: 'Auto'}[flash];
+  const flashButton = device?.hasTorch ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Flash: ${flashLabel}. Tap to change`}
+      onPress={cycleFlash}
+      style={styles.flash}>
+      <Icon
+        name="bolt"
+        size={20}
+        color={flash === 'off' ? '#FFFFFF' : '#FFD60A'}
+        strokeWidth={2.2}
+      />
+      <Text variant="caption" color="#FFFFFF">
+        {flashLabel}
+      </Text>
+    </Pressable>
+  ) : null;
+
   if (!hasPermission) {
     return (
       <View style={[styles.center, {backgroundColor: t.colors.bg}]}>
@@ -146,10 +169,12 @@ export function ScanQrScreen(): React.JSX.Element {
       <Camera
         style={StyleSheet.absoluteFill}
         device={device}
+        ref={cameraRef}
         isActive
         outputs={[objectOutput]}
       />
       {close}
+      {flashButton}
       <View style={styles.hint} pointerEvents="none">
         <Text variant="bodyStrong" color="#FFFFFF" style={styles.hintText}>
           {message ?? 'Point at a UPI QR code'}
@@ -177,6 +202,20 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flash: {
+    position: 'absolute',
+    top: 56,
+    left: 16,
+    minWidth: 44,
+    height: 44,
+    paddingHorizontal: 12,
+    borderRadius: 22,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: 'rgba(0,0,0,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
