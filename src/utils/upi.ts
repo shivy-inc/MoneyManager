@@ -3,7 +3,11 @@ export interface UpiPayee {
   pn: string | null; // payee name
   am: number | null; // amount in paise
   tn: string | null; // note
+  /** Other QR params (mc, tr, url, sign, …) as raw `key=value`, passed on untouched. */
+  extra?: string[];
 }
+
+const OWN_PARAMS = ['pa', 'pn', 'am', 'tn', 'cu'];
 
 const UPI_ID = /^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/;
 export const isUpiId = (s: string): boolean => UPI_ID.test(s.trim());
@@ -15,9 +19,13 @@ export function parseUpi(text: string): UpiPayee | null {
     return null;
   }
   const q: Record<string, string> = {};
+  const extra: string[] = [];
   for (const part of m[1].split('&')) {
     const i = part.indexOf('=');
     if (i > 0) {
+      if (!OWN_PARAMS.includes(part.slice(0, i).toLowerCase())) {
+        extra.push(part);
+      }
       try {
         q[part.slice(0, i).toLowerCase()] = decodeURIComponent(
           part.slice(i + 1).replace(/\+/g, ' '),
@@ -39,6 +47,7 @@ export function parseUpi(text: string): UpiPayee | null {
     pn: q.pn?.trim() || null,
     am: amt && amt > 0 ? amt : null,
     tn: q.tn?.trim() || null,
+    extra: extra.length ? extra : undefined,
   };
 }
 
@@ -70,6 +79,7 @@ export function buildUpiLink(
     pn?: string | null;
     amountMinor: number;
     note?: string | null;
+    extra?: string[];
   },
 ): string {
   const e = encodeURIComponent;
@@ -81,5 +91,6 @@ export function buildUpiLink(
   if (p.note) {
     parts.push(`tn=${e(p.note.slice(0, 80))}`);
   }
+  parts.push(...(p.extra ?? []));
   return `${UPI_PAY_PREFIX[app]}?${parts.join('&')}`;
 }

@@ -20,6 +20,21 @@ describe('upi', () => {
     expect(parseUpi('upi://pay?pn=NoId')).toBeNull();
     expect(parseUpi('upi://pay?pa=notanid')).toBeNull();
   });
+  it('passes merchant params (mc, tr, sign) through untouched', () => {
+    const p = parseUpi(
+      'upi://pay?pa=shop@okhdfc&pn=Shop&mc=5411&tr=ABC123&sign=a+b/c==&cu=INR',
+    );
+    expect(p?.extra).toEqual(['mc=5411', 'tr=ABC123', 'sign=a+b/c==']);
+    expect(
+      buildUpiLink('phonepe', {
+        pa: 'shop@okhdfc',
+        amountMinor: 100,
+        extra: p?.extra,
+      }),
+    ).toBe(
+      'phonepe://pay?pa=shop%40okhdfc&am=1.00&cu=INR&mc=5411&tr=ABC123&sign=a+b/c==',
+    );
+  });
   it('validates ids', () => {
     expect(isUpiId('9876543210@paytm')).toBe(true);
     expect(isUpiId('nope')).toBe(false);

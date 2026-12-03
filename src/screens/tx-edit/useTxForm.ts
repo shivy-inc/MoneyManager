@@ -227,6 +227,7 @@ export function useTxForm() {
       pn: upi.pn,
       amountMinor: minor,
       note: upi.tn,
+      extra: upi.extra,
     });
     const canOpen = await Linking.canOpenURL(link).catch(() => false);
     if (!canOpen) {
