@@ -17,6 +17,8 @@ import {minorToInput, parseAmount} from '~/domain';
 import {useDataPick} from '~/stores/data';
 import {CategorySheet} from '~/components/Pickers';
 import {DeleteCategorySheets} from './DeleteCategorySheets';
+import {PhotoPicker} from './PhotoPicker';
+
 export function CategoryEditScreen(): React.JSX.Element {
   const t = useTheme();
   const nav = useNav();
@@ -193,6 +195,12 @@ export function CategoryEditScreen(): React.JSX.Element {
           ))}
         </View>
       </View>
+      <PhotoPicker
+        icon={icon}
+        color={color}
+        onPick={setIcon}
+        onRemove={() => setIcon('spark')}
+      />
       {effType === 'expense' ? (
         <TextField
           label="Monthly cap (optional)"

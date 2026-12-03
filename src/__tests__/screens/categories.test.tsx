@@ -1,4 +1,5 @@
 import React from 'react';
+import {IconTile, isImageIcon} from '~/components/IconTile';
 import * as S from '~/screens';
 import {setParams} from '~/test-utils/navMock';
 import {render, resetScreens} from '~/test-utils/screens';
@@ -29,5 +30,15 @@ describe('categories screens', () => {
     setParams({categoryId: 3});
     const t = (await render(<S.CategoryEditScreen />)).text;
     expect(t).toContain('Monthly cap');
+    expect(t).toContain('Upload photo');
+  });
+  it('IconTile shows a stored photo instead of a named icon', async () => {
+    const uri = 'data:image/jpeg;base64,AAAA';
+    expect(isImageIcon(uri)).toBe(true);
+    expect(isImageIcon('spark')).toBe(false);
+    const {tree} = await render(
+      <IconTile icon={uri} color="#EE6352" size={40} />,
+    );
+    expect(JSON.stringify(tree.toJSON())).toContain(uri);
   });
 });

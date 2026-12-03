@@ -54,6 +54,56 @@
 
 @end
 
+// Picks one photo, centre-crops it to a square and returns a square JPEG data URI (at most the given size)
+// (used as a custom category image). Resolves null when cancelled.
+@interface MMImagePicker : NSObject <PHPickerViewControllerDelegate>
+@property(nonatomic, copy) RCTPromiseResolveBlock resolve;
+@property(nonatomic, assign) CGFloat side;
+@property(nonatomic, strong) MMImagePicker *keepAlive;
+@end
+
+@implementation MMImagePicker
+
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results
+{
+  [picker dismissViewControllerAnimated:YES completion:nil];
+  RCTPromiseResolveBlock resolve = self.resolve;
+  CGFloat maxSide = self.side;
+  self.keepAlive = nil;
+  NSItemProvider *provider = results.firstObject.itemProvider;
+  if (!provider || ![provider canLoadObjectOfClass:[UIImage class]]) {
+    resolve([NSNull null]);
+    return;
+  }
+  [provider loadObjectOfClass:[UIImage class]
+            completionHandler:^(id<NSItemProviderReading> object, NSError *error) {
+              UIImage *image = [object isKindOfClass:[UIImage class]] ? (UIImage *)object : nil;
+              if (!image || image.size.width <= 0 || image.size.height <= 0) {
+                resolve([NSNull null]);
+                return;
+              }
+              CGFloat crop = MIN(image.size.width, image.size.height);
+              CGFloat side = MIN(maxSide, crop); // scale down only, never up
+              CGRect drawRect = CGRectMake(-(image.size.width - crop) / 2 * side / crop,
+                                           -(image.size.height - crop) / 2 * side / crop,
+                                           image.size.width * side / crop,
+                                           image.size.height * side / crop);
+              UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat defaultFormat];
+              fmt.scale = 1;
+              UIGraphicsImageRenderer *r =
+                  [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:fmt];
+              UIImage *small = [r imageWithActions:^(UIGraphicsImageRendererContext *ctx) {
+                [image drawInRect:drawRect];
+              }];
+              NSData *jpg = UIImageJPEGRepresentation(small, 0.8);
+              resolve(jpg ? [@"data:image/jpeg;base64,"
+                                stringByAppendingString:[jpg base64EncodedStringWithOptions:0]]
+                          : [NSNull null]);
+            }];
+}
+
+@end
+
 // Face ID / device passcode check and one repeating daily local notification.
 @interface MMDevice : NSObject <RCTBridgeModule>
 @end
@@ -135,6 +185,30 @@ RCT_EXPORT_METHOD(pickQrFromPhotos
     PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
     MMQrPhotoPicker *delegate = [MMQrPhotoPicker new];
     delegate.resolve = resolve;
+    delegate.keepAlive = delegate;
+    picker.delegate = delegate;
+    UIViewController *top = RCTPresentedViewController();
+    if (!top) {
+      reject(@"no_view", @"Nothing to present the photo picker from", nil);
+      return;
+    }
+    [top presentViewController:picker animated:YES completion:nil];
+  });
+}
+
+RCT_EXPORT_METHOD(pickImageFromPhotos
+                  : (double)side resolver
+                  : (RCTPromiseResolveBlock)resolve rejecter
+                  : (RCTPromiseRejectBlock)reject)
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    PHPickerConfiguration *config = [PHPickerConfiguration new];
+    config.filter = [PHPickerFilter imagesFilter];
+    config.selectionLimit = 1;
+    PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
+    MMImagePicker *delegate = [MMImagePicker new];
+    delegate.resolve = resolve;
+    delegate.side = side > 0 ? side : 512;
     delegate.keepAlive = delegate;
     picker.delegate = delegate;
     UIViewController *top = RCTPresentedViewController();

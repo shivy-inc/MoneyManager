@@ -16,6 +16,7 @@ interface MMDeviceModule {
   ): Promise<boolean>;
   cancelDailyReminder(): Promise<void>;
   pickQrFromPhotos(): Promise<string[] | null>;
+  pickImageFromPhotos(side: number): Promise<string | null>;
 }
 const mod: MMDeviceModule | undefined =
   Platform.OS === 'ios'
@@ -46,3 +47,7 @@ export const cancelDailyReminder = async (): Promise<void> => {
 /** Opens the photo picker and returns QR texts in the chosen image (null = cancelled). */
 export const pickQrFromPhotos = async (): Promise<string[] | null> =>
   mod ? mod.pickQrFromPhotos() : null;
+
+/** Opens the photo picker; returns a square JPEG data URI of up to `side` px (null = cancelled). */
+export const pickImageFromPhotos = async (side = 512): Promise<string | null> =>
+  mod ? mod.pickImageFromPhotos(side) : null;
