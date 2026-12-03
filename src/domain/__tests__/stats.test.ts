@@ -1,4 +1,11 @@
-import {capStatus, categoryRollup, groupByDay, monthlyTrend, totals} from '..';
+import {
+  capStatus,
+  carriedForward,
+  categoryRollup,
+  groupByDay,
+  monthlyTrend,
+  totals,
+} from '..';
 import type {CatLite} from '..';
 import {trendSeries} from '..';
 import {tx} from '~/test-utils/domain';
@@ -145,5 +152,21 @@ describe('trendSeries', () => {
       ['2025', 300],
       ['2026', 1200],
     ]);
+  });
+});
+
+describe('carriedForward', () => {
+  const list = [
+    tx({type: 'income', amountMinor: 1000, day: '2026-01-10'}),
+    tx({type: 'expense', amountMinor: 400, day: '2026-01-20'}),
+    tx({type: 'expense', amountMinor: 100, day: '2026-02-05'}),
+  ];
+  it('sums net of everything before the period', () => {
+    expect(carriedForward(list, '2026-01')).toBe(0);
+    expect(carriedForward(list, '2026-02')).toBe(600);
+    expect(carriedForward(list, '2026-03')).toBe(500);
+  });
+  it('honours the month start day', () => {
+    expect(carriedForward(list, '2026-01', 15)).toBe(1000);
   });
 });

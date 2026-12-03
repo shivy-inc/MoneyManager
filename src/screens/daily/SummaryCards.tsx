@@ -14,7 +14,7 @@ export function SummaryCards(): React.JSX.Element {
   const t = useTheme();
   const open = useUi(s => s.summaryOpen);
   const setOpen = useUi(s => s.setSummaryOpen);
-  const {income, expense, net} = useMonthTotals();
+  const {income, expense, carry, balance} = useMonthTotals();
   const budget = useData(s => s.appSettings.monthlyBudgetMinor);
   const ratio = budget ? expense / budget : 0;
   const status = budget ? capStatus(expense, budget) : 'none';
@@ -75,10 +75,13 @@ export function SummaryCards(): React.JSX.Element {
           variant="micro"
           color="ink2"
           style={{textTransform: 'uppercase', letterSpacing: 0.6}}>
-          Balance · net
+          Balance
         </Text>
         <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
-          {formatMoney(net)}
+          {formatMoney(balance)}
+        </Text>
+        <Text variant="caption" color="ink2">
+          {`Brought forward ${formatMoney(carry)}`}
         </Text>
         {budget ? (
           <>
@@ -134,7 +137,7 @@ export function SummaryCards(): React.JSX.Element {
           borderRadius: t.radii.card,
         }}>
         <Text variant="subhead" color="ink2">
-          {open ? 'Summary' : `Balance · ${formatMoney(net)}`}
+          {open ? 'Summary' : `Balance · ${formatMoney(balance)}`}
         </Text>
         <Icon
           name={open ? 'chevU' : 'chevD'}

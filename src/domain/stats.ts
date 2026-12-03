@@ -1,4 +1,4 @@
-import {inPeriod} from './periods';
+import {inPeriod, monthPeriod} from './periods';
 import type {CatLite, TxLite} from './types';
 
 export type CapStatus = 'none' | 'under' | 'near' | 'over';
@@ -34,6 +34,16 @@ export function totals(txs: TxLite[]): Totals {
     }
   }
   return {income, expense, net: income - expense};
+}
+
+/** Net (income − expense) of everything before the month's period starts. */
+export function carriedForward(
+  txs: TxLite[],
+  key: string,
+  monthStartDay = 1,
+): number {
+  const {start} = monthPeriod(key, monthStartDay);
+  return totals(txs.filter(t => t.day < start)).net;
 }
 
 export function inMonth(

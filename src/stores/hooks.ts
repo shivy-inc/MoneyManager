@@ -6,6 +6,7 @@ import {
   TrendBucket,
   TrendMode,
   TxLite,
+  carriedForward,
   filterTransactions,
   inMonth,
   inRange,
@@ -29,7 +30,14 @@ export function useMonthTransactions(monthOverride?: string): TxLite[] {
 
 export function useMonthTotals() {
   const list = useMonthTransactions();
-  return useMemo(() => totals(list), [list]);
+  const txs = useData(s => s.transactions);
+  const month = useUi(s => s.month);
+  const start = useData(s => s.appSettings.monthStartDay);
+  return useMemo(() => {
+    const t = totals(list);
+    const carry = carriedForward(txs, month, start);
+    return {...t, carry, balance: carry + t.net};
+  }, [list, txs, month, start]);
 }
 
 export function useFilteredMonth(month?: string): TxLite[] {
